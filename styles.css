@@ -313,3 +313,70 @@ body{overflow-x:hidden}
  .hero-copy>*,.dragon-crest,.calc-order{animation:none!important}
  .brand:hover .mark{box-shadow:none}
 }
+
+
+/* DRAGON TOPUP — clean editorial storefront refinement */
+:root{--gold:#d9b56d;--gold-soft:#ead6a9;--ink:#090a0c;--surface:#111317;--stroke:rgba(217,181,109,.16)}
+body:before{opacity:.035}
+.top{min-height:78px;padding-inline:clamp(18px,5.5vw,88px);border-bottom-color:rgba(217,181,109,.12)}
+.brand{font-size:18px;letter-spacing:1.35px}
+.mark{border-radius:12px}
+nav{gap:clamp(2px,.8vw,12px)}
+nav button,nav a{font-size:12px;padding:9px 11px}
+.hero{min-height:clamp(590px,76vh,760px);padding-block:clamp(58px,8vw,112px);background:radial-gradient(ellipse at 28% 50%,rgba(217,181,109,.055),transparent 42%),linear-gradient(112deg,#090a0c 0%,#101114 56%,#0a0a0c 100%)}
+.hero:after{display:none}
+.hero-visual{width:min(45%,610px);left:4%}
+.dragon-crest{width:min(86%,560px);filter:drop-shadow(0 18px 42px rgba(0,0,0,.42))}
+.dragon-crest:before{background:radial-gradient(circle,rgba(159,51,34,.13),rgba(217,181,109,.045) 45%,transparent 70%)}
+.hero-copy{width:51%;max-width:660px}
+.hero .eyebrow{font-size:10px;letter-spacing:3px}
+.hero-logo{font-size:clamp(42px,5.7vw,72px);letter-spacing:3px;margin:16px 0 22px}
+.hero h1{font-size:clamp(34px,4.5vw,58px);line-height:1.38;letter-spacing:-1.2px;margin:12px 0}
+.hero p{max-width:520px;font-size:14px;line-height:2;color:#b7b4ad}
+.hero .goldbtn{min-height:50px;padding-inline:28px}
+.hero-tag{font-size:10px;color:#969087;margin-top:20px}
+.trust-strip{max-width:1180px;margin:-1px auto 0;padding:22px clamp(22px,6vw,72px);display:grid;grid-template-columns:repeat(3,1fr);gap:14px;border-block:1px solid rgba(217,181,109,.12);background:rgba(255,255,255,.012)}
+.trust-strip>div{display:flex;align-items:center;justify-content:center;gap:12px;color:#b8b2a8;font-size:12px}
+.trust-strip b{font:600 15px Oswald;color:#d9b56d;letter-spacing:1px}
+.category-section{padding-top:clamp(54px,7vw,86px)}
+.section-heading{display:flex;align-items:flex-end;justify-content:space-between;gap:28px;margin-bottom:28px}
+.section-heading h2{margin:7px 0 0}
+.section-heading>p{max-width:340px;margin:0 0 8px;color:#96938c;font-size:12px;line-height:1.9}
+.category-section .grid{gap:16px}
+.category-tile{min-height:320px;padding:17px;border-radius:15px;gap:15px;background:linear-gradient(145deg,#17191d,#101114);box-shadow:0 12px 34px rgba(0,0,0,.18)}
+.category-art{height:160px;min-height:160px;border-radius:11px;background:radial-gradient(ellipse at 50% 50%,rgba(217,181,109,.075),transparent 72%),#0d0f12;border-color:rgba(217,181,109,.11)}
+.art-logo{width:43px;height:43px;padding:8px;border-radius:11px;background:#15171b;border-color:rgba(217,181,109,.13);box-shadow:0 5px 13px rgba(0,0,0,.22)}
+.cards-art .art-logo{width:66px;height:47px}
+.apps-art .art-logo{width:37px;height:37px}
+.tile-kicker{font-size:9px;letter-spacing:2px;color:#ad9569}
+.tile-content h3{font-size:18px;line-height:1.5}
+.tile-content p{font-size:12px;line-height:1.8;color:#96938c}
+.tile-link{font-size:10px;color:#e0c58f}
+.tile:hover{transform:translateY(-3px);box-shadow:0 18px 38px rgba(0,0,0,.27)}
+.loading-shell{min-height:65vh;display:grid;place-content:center;text-align:center;color:#a8a198;gap:12px}
+.loading-mark{font:600 19px Oswald;letter-spacing:3px;color:#d9b56d}
+.loading-shell p{font-size:12px}
+footer{margin-top:35px}
+@media(max-width:760px){
+ .top{padding:10px 16px}
+ .top nav{gap:3px}
+ .hero{padding:20px 22px 48px;gap:4px}
+ .hero-visual{height:245px;min-height:245px;flex-basis:245px}
+ .dragon-crest{width:min(75vw,270px);height:235px}
+ .hero-copy{text-align:right}
+ .hero-logo{font-size:clamp(34px,9vw,43px);margin:8px 0 13px}
+ .hero h1{font-size:clamp(31px,8vw,39px);line-height:1.4}
+ .hero p{font-size:13px;line-height:1.9;margin-block:10px 18px}
+ .hero .goldbtn{width:100%}
+ .trust-strip{padding:17px 12px;gap:5px}
+ .trust-strip>div{gap:6px;font-size:10px;flex-direction:column}
+ .trust-strip b{font-size:13px}
+ .section-heading{display:block;margin-bottom:20px}
+ .section-heading>p{margin-top:7px}
+ .category-section{padding-top:44px}
+ .category-tile{min-height:0;padding:14px;gap:12px}
+ .category-art{height:140px;min-height:140px;max-height:140px;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ .art-logo,.apps-art .art-logo,.cards-art .art-logo{width:39px;height:39px;padding:7px}
+ .tile-content h3{font-size:17px}
+}
+@media(prefers-reduced-motion:reduce){.hero-copy>*,.dragon-crest{animation:none!important}}
