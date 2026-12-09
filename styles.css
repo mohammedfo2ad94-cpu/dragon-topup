@@ -246,3 +246,70 @@ footer .brand{margin-bottom:20px}
 }
 .tile-link b{font-size:0}
 .tile-link b:after{content:"→";font-size:17px}
+
+
+/* APEX polish: restrained motion, tactile controls, responsive product rhythm */
+:root{--motion-fast:180ms;--motion-base:320ms;--motion-slow:700ms}
+body{overflow-x:hidden}
+.top{transition:background var(--motion-base) ease,border-color var(--motion-base) ease}
+.brand,.top nav a,.top nav button{transition:color var(--motion-fast) ease,opacity var(--motion-fast) ease}
+.brand:hover .mark{box-shadow:0 0 0 5px rgba(217,181,109,.08),0 0 28px rgba(217,181,109,.25)}
+.hero{isolation:isolate}
+.hero-copy>*{animation:dragonRise .72s var(--ease) both}
+.hero-copy>*:nth-child(2){animation-delay:70ms}
+.hero-copy>*:nth-child(3){animation-delay:130ms}
+.hero-copy>*:nth-child(4){animation-delay:190ms}
+.hero-copy>*:nth-child(5){animation-delay:250ms}
+.dragon-crest{animation:crestEnter 1.05s var(--ease) both}
+.dragon-crest svg{filter:drop-shadow(0 0 18px rgba(217,181,109,.1))}
+@keyframes dragonRise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:translateY(0)}}
+@keyframes crestEnter{from{opacity:0;transform:scale(.94) rotate(-2deg)}to{opacity:1;transform:scale(1) rotate(0)}}
+.goldbtn,.outline,.product button{will-change:transform}
+.goldbtn:active,.product button:active{transform:translateY(1px) scale(.985)}
+.tile:focus-visible,.product:focus-within{outline:2px solid rgba(217,181,109,.65);outline-offset:4px}
+.category-tile{min-width:0}
+.category-art{isolation:isolate}
+.art-logo{backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.app-icon-wrap{overflow:hidden;border-radius:16px;background:transparent}
+.app-icon-wrap.icon-failed{display:none}
+.app-icon-fallback{display:none!important}
+.app-icon-wrap .app-icon{transition:transform .45s var(--ease),filter .45s var(--ease)}
+.product:hover .app-icon{transform:scale(1.06);filter:brightness(1.08)}
+.product .app-product-title{min-height:58px}
+.product p{line-height:1.95}
+.product button,.goldbtn{touch-action:manipulation}
+.toolbar{position:relative}
+.toolbar input{width:100%;max-width:560px;min-height:52px}
+.panel,.product,.tile{backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+.panel form .goldbtn{width:auto;min-width:180px}
+.calc-order{animation:dragonRise .35s ease both}
+.status,.price-pending{letter-spacing:.2px}
+::placeholder{color:#77746e;opacity:1}
+@media(min-width:1100px){
+ .hero{padding-inline:clamp(70px,9vw,150px)}
+ .hero-copy{max-width:680px}
+ .section .grid{align-items:stretch}
+ .product{min-height:275px}
+}
+@media(max-width:760px){
+ .top{position:sticky}
+ .hero{min-height:0}
+ .hero-visual{flex:0 0 255px}
+ .dragon-crest{max-width:275px}
+ .hero-copy{padding-top:2px}
+ .hero .goldbtn{width:100%;min-height:54px}
+ .feature-grid article{padding:19px}
+ .category-art{grid-template-columns:repeat(4,minmax(0,1fr))}
+ .app-icon-wrap{width:50px;height:50px;flex-basis:50px}
+ .app-icon{width:50px;height:50px}
+ .calc-result{align-items:flex-start;flex-direction:column}
+ .panel form .goldbtn{width:100%}
+}
+@media(hover:none){
+ .tile:hover,.product:hover{transform:none}
+ .category-tile:hover .art-logo{transform:none}
+}
+@media(prefers-reduced-motion:reduce){
+ .hero-copy>*,.dragon-crest,.calc-order{animation:none!important}
+ .brand:hover .mark{box-shadow:none}
+}
