@@ -32,3 +32,25 @@ document.addEventListener('click',function(e){var n=e.target.closest('[data-nav]
 function openOrder(p,pkg){var box=document.createElement('section');box.className='section';box.innerHTML='<button class="back" data-go="category" data-id="'+p.categoryKey+'">← '+t('رجوع','Back')+'</button><div class="eyebrow">'+t('إرسال طلب جديد','NEW ORDER')+'</div><h2>'+t('بيانات الطلب','Order details')+'</h2><form id="orderForm" class="panel"><p>'+esc(p.name)+'</p><label>'+t('الاسم','Name')+'<input name="customerName" required></label><label>WhatsApp<input name="whatsapp" required placeholder="+20..."></label><label>'+t('البريد الإلكتروني (اختياري)','Email (optional)')+'<input name="email" type="email"></label><label>'+t('معرّف اللاعب / الحساب','Player ID / Account ID')+'<input name="playerId"></label><label>'+t('السيرفر / المنطقة (إن لزم)','Server / Region')+'<input name="serverId"></label><label>'+t('ملاحظات إضافية','Notes')+'<textarea name="notes"></textarea></label><input type="hidden" name="packageId" value="'+pkg+'"><p class="hint">'+t('لا ترسل كلمة المرور أو رمز OTP.','Never send your password or OTP.')+'</p><button class="goldbtn">'+t('تأكيد وإرسال الطلب','Submit order')+'</button><div id="formMsg"></div></form>';$('#app').innerHTML='';$('#app').appendChild(box);$('#orderForm').onsubmit=async function(e){e.preventDefault();var data=Object.fromEntries(new FormData(e.target));$('#formMsg').textContent=t('جارٍ الإرسال...','Submitting...');try{var r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(data)}),d=await r.json();if(!r.ok)throw Error(d.error);go('track');$('#trackForm [name=code]').value=d.orderCode;$('#trackResult').textContent=t('تم إنشاء الطلب: ','Order created: ')+d.orderCode}catch(x){$('#formMsg').textContent=x.message}}}
 async function track(e){e.preventDefault();var code=$('#trackForm [name=code]').value;try{var r=await fetch('/api/orders/'+encodeURIComponent(code)),d=await r.json();if(!r.ok)throw Error(d.error);$('#trackResult').innerHTML='<div class="panel"><h3>'+esc(d.order_code)+'</h3><p>'+esc(d.product_name)+' — '+esc(d.package_label)+'</p><p>'+t('الحالة: ','Status: ')+esc(d.status)+'</p></div>'}catch(x){$('#trackResult').textContent=x.message}}
 $('#lang').onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('dt-lang',lang);render()};$('#year').textContent=new Date().getFullYear();async function load(){try{var results=await Promise.all([fetch('/api/catalog'),fetch('/api/calculators')]);catalog=await results[0].json();calculators=await results[1].json()}catch(e){catalog=[];calculators=[]}var u=new URL(location.href);view={page:u.searchParams.get('page')||'home',id:u.searchParams.get('id')||''};render()}setLang();load();
+
+/* Keep the original dragon emblem attached to dynamically rendered hero content. */
+(function(){
+  var dragonData=null, pending=false;
+  function paint(root){
+    if(!dragonData)return;
+    (root||document).querySelectorAll('[data-dragon-logo]').forEach(function(img){
+      if(img.dataset.logoReady)return;
+      img.src=dragonData;img.dataset.logoReady='1';
+    });
+  }
+  var target=document.getElementById('app');
+  if(target){
+    new MutationObserver(function(){paint(target)}).observe(target,{childList:true,subtree:true});
+  }
+  if(!pending){
+    pending=true;
+    fetch('/dragon-logo.b64').then(function(r){if(!r.ok)throw Error('logo');return r.text()})
+      .then(function(b){dragonData='data:image/webp;base64,'+b.trim();paint(document)})
+      .catch(function(){});
+  }
+})();
