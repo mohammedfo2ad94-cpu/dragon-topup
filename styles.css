@@ -313,3 +313,25 @@ body{overflow-x:hidden}
  .hero-copy>*,.dragon-crest,.calc-order{animation:none!important}
  .brand:hover .mark{box-shadow:none}
 }
+
+/* DRAGON TOPUP signature dragon identity — four-metal palette */
+:root{--bg:#08090b;--panel:#14161b;--gold:#d9b56d;--red:#c51f32;--silver:#c5c9d0;--line:rgba(197,201,208,.22)}
+.mark{display:grid;place-items:center;overflow:visible;padding:0;border:0;background:transparent;box-shadow:none;width:54px;height:58px;border-radius:0}
+.mark .dragon-emblem{width:100%;height:100%;display:block;filter:drop-shadow(0 5px 12px rgba(0,0,0,.65)) drop-shadow(0 0 12px rgba(217,181,109,.16))}
+.brand:hover .mark{box-shadow:none}
+.brand:hover .dragon-emblem{filter:drop-shadow(0 5px 14px rgba(0,0,0,.7)) drop-shadow(0 0 16px rgba(197,31,50,.28))}
+.dragon-crest{width:min(94%,700px);filter:drop-shadow(0 25px 65px rgba(0,0,0,.65))}
+.dragon-crest svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 20px rgba(217,181,109,.2))}
+.hero-visual{z-index:0}
+.hero-orbit.orbit-one{border-color:rgba(197,201,208,.28);box-shadow:0 0 55px rgba(197,31,50,.14),inset 0 0 55px rgba(217,181,109,.06)}
+.hero-orbit.orbit-two{border-color:rgba(197,201,208,.32)}
+.hero{background:radial-gradient(ellipse at 78% 42%,rgba(197,31,50,.22),transparent 35%),radial-gradient(ellipse at 83% 82%,rgba(197,201,208,.09),transparent 28%),linear-gradient(112deg,#08090b 0%,#121318 52%,#090a0d 100%)}
+.hero .eyebrow,.section .eyebrow{color:var(--silver)}
+.hero-logo{color:var(--gold)}
+.hero-logo b{color:var(--silver)}
+.hero h1 em,h2 em{color:var(--gold)}
+.goldbtn{background:linear-gradient(115deg,#8f682f,#e3c27e 48%,#b2b8c1);border-color:rgba(245,231,200,.75)}
+.product button{background:linear-gradient(110deg,#8f1725,#c51f32 58%,#aeb5bf);border-color:rgba(197,201,208,.5)}
+.tile,.product,.panel{border-color:rgba(197,201,208,.19)}
+.tile:before,.product:before{background:radial-gradient(circle at 100% 0,rgba(197,31,50,.11),transparent 48%)}
+@media(max-width:760px){.mark{width:46px;height:50px}.dragon-crest{width:min(84vw,320px);height:265px}.dragon-crest svg{width:100%;height:100%}}
