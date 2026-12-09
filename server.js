@@ -6,7 +6,7 @@ function hasColumn(table,column){return db.prepare("PRAGMA table_info("+table+")
 if(!hasColumn('admins','role'))db.exec("ALTER TABLE admins ADD COLUMN role TEXT NOT NULL DEFAULT 'owner'");
 if(!hasColumn('admins','active'))db.exec("ALTER TABLE admins ADD COLUMN active INTEGER NOT NULL DEFAULT 1");
 if(!hasColumn('admins','password_hash'))db.exec("ALTER TABLE admins ADD COLUMN password_hash TEXT");
-if(!hasColumn('admins','created_at'))db.exec("ALTER TABLE admins ADD COLUMN created_at TEXT DEFAULT CURRENT_TIMESTAMP");
+if(!hasColumn('admins','created_at')){db.exec("ALTER TABLE admins ADD COLUMN created_at TEXT");db.exec("UPDATE admins SET created_at=CURRENT_TIMESTAMP WHERE created_at IS NULL")}
 if(!hasColumn('admins','created_by'))db.exec("ALTER TABLE admins ADD COLUMN created_by INTEGER");
 db.exec("CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,admin_id INTEGER,username TEXT NOT NULL,action TEXT NOT NULL,target TEXT DEFAULT '',created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
 function hashPassword(password){const salt=crypto.randomBytes(16).toString('hex');const hash=crypto.scryptSync(password,salt,64).toString('hex');return 'scrypt:'+salt+':'+hash}
