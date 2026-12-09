@@ -17,3 +17,16 @@ nav{display:flex;align-items:center;gap:10px}nav button,nav a{background:none;bo
 
 
 .calculator{max-width:620px;margin-top:22px;border-color:#a46c29;box-shadow:0 0 35px #d58b2520}.calc-result{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:15px;margin:12px 0;background:linear-gradient(100deg,#2b1710,#120d0b);border:1px solid #684321;border-radius:5px}.calc-result span{color:#d8c5b2;font-size:13px}.calc-result strong{font:700 25px Oswald;color:var(--gold);direction:ltr}.calc-divider{text-align:center;color:#c78c40;font-size:11px;letter-spacing:2px;margin:18px 0}.price-table{max-width:620px;border:1px solid #5b3a25;border-radius:6px;overflow:hidden;margin-top:16px}.price-row{display:flex;justify-content:space-between;gap:15px;padding:11px 16px;border-bottom:1px solid #3c2a20;background:#120e0c;font-size:14px}.price-row:nth-child(odd){background:#1b1210}.price-row:last-child{border-bottom:0}.price-row strong{color:var(--gold);direction:ltr}.price-row.head{background:#3a1b11;color:#f7d77c}
+
+/* App-specific icon and calculator layouts */
+.app-product-title,.app-detail-head{display:flex;align-items:center;gap:13px;margin-bottom:8px}
+.app-product-title h3{margin:0}
+.app-icon-wrap{display:inline-flex;position:relative;width:48px;height:48px;flex:0 0 48px}
+.app-icon,.app-icon-fallback{width:48px;height:48px;border-radius:13px;object-fit:cover;border:1px solid #b88737;box-shadow:0 4px 16px #0008}
+.app-icon-fallback{display:grid;place-items:center;background:linear-gradient(145deg,#7d2418,#17100d 65%,#b27a25);color:#f6d47c;font:800 16px Oswald;letter-spacing:1px}
+.app-icon-wrap .app-icon-fallback{display:none;position:absolute;inset:0}
+.app-detail-head .app-icon,.app-detail-head .app-icon-fallback{width:64px;height:64px;border-radius:17px}
+.calc-order[hidden]{display:none}
+.calc-order{margin-top:20px;padding-top:12px;border-top:1px solid #684321}
+.product .app-icon-fallback{width:48px;height:48px;display:grid}
+@media(max-width:760px){.app-product-title h3{font-size:18px}.app-detail-head .app-icon,.app-detail-head .app-icon-fallback{width:58px;height:58px}}
