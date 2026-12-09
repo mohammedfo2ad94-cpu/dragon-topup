@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#09090c"><meta name="description" content="الأسعار والباقات الرسمية لمتجر DRAGON TOPUP">
+<title>الأسعار والباقات | DRAGON TOPUP</title><link rel="stylesheet" href="/styles.css">
+<style>
+.prices-hero{padding:68px 22px 44px;text-align:center;background:radial-gradient(ellipse at 50% 0,rgba(197,31,50,.19),transparent 55%),linear-gradient(145deg,#101116,#08090b);border-bottom:1px solid rgba(217,181,109,.18)}
+.prices-hero .eyebrow{color:#c5c9d0;letter-spacing:3px;font-size:10px}.prices-hero h1{font-size:clamp(32px,6vw,58px);margin:14px 0;color:#e4c88e}.prices-hero p{color:#aaa7a0;line-height:2;max-width:650px;margin:0 auto}
+.price-tools{display:flex;gap:12px;flex-wrap:wrap;margin:26px 0}.price-tools input,.price-tools select{min-height:50px;flex:1;min-width:190px;background:#101116;border:1px solid rgba(217,181,109,.25);border-radius:12px;color:#f5f0e7;padding:12px 15px}
+.price-groups{display:grid;gap:24px}.price-product{border:1px solid rgba(217,181,109,.2);border-radius:20px;background:linear-gradient(145deg,#17181d,#0d0e12);padding:22px;box-shadow:0 18px 50px #0005}
+.price-product h2{font-size:22px;margin:0 0 4px}.price-product .cat{color:#c5c9d0;font-size:12px;margin-bottom:18px}
+.price-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px}
+.price-item{padding:17px;border:1px solid rgba(197,201,208,.14);border-radius:14px;background:linear-gradient(135deg,#202127,#111217);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.price-item strong{display:block;color:#f1e8d7;font-size:15px}.price-item small{display:block;color:#8f8c86;margin-top:5px}
+.price-item b{color:#e1c17d;font-size:20px;white-space:nowrap;direction:ltr}
+.empty-prices{padding:28px;border:1px dashed rgba(217,181,109,.35);border-radius:16px;color:#c7bda9;text-align:center;line-height:2}
+.price-note{color:#8f8c86;font-size:12px;line-height:2;margin-top:25px}
+@media(max-width:600px){.prices-hero{padding-top:45px}.price-product{padding:16px}.price-item{padding:14px}.price-item b{font-size:18px}}
+</style>
+</head>
+<body>
+<header class="top"><a class="brand" href="/"><span class="mark"><img data-dragon-logo class="dragon-emblem" alt="DRAGON TOPUP"></span><span>DRAGON <b>TOPUP</b><small>OFFICIAL PRICE LIST</small></span></a><nav><a href="/">الرئيسية</a><a href="/contact.html">تواصل معنا</a><a href="/admin.html">الإدارة</a></nav></header>
+<section class="prices-hero"><div class="eyebrow">DRAGON TOPUP · OFFICIAL PRICES</div><h1>الباقات والأسعار</h1><p>اختار التطبيق أو اللعبة وشوف الباقات المتاحة. كل باقة موضح فيها عدد الكوينز أو قيمة البطاقة والسعر النهائي.</p></section>
+<main class="section"><div class="price-tools"><input id="search" type="search" placeholder="ابحث عن لعبة أو تطبيق أو باقة..."><select id="currency"><option value="">كل العملات</option><option value="EGP">جنيه مصري EGP</option><option value="USD">دولار USD</option><option value="AED">درهم AED</option><option value="SAR">ريال SAR</option><option value="EUR">يورو EUR</option></select></div><div id="priceGroups" class="price-groups"><div class="empty-prices">جارٍ تحميل الباقات...</div></div><p class="price-note">الأسعار المعروضة تخص الباقات المنشورة حاليًا فقط. قد يختلف التوفر حسب اللعبة أو التطبيق، ويتم تنفيذ الطلبات يدويًا بعد مراجعة بيانات الطلب. لا نطلب كلمة المرور أو رمز التحقق OTP.</p></main>
+<footer><a class="brand" href="/"><span class="mark"><img data-dragon-logo class="dragon-emblem" alt="DRAGON TOPUP"></span><span>DRAGON <b>TOPUP</b><small>متجرك للشحن الرقمي</small></span></a><p><a href="/contact.html" style="color:#d9b56d;text-decoration:none">تواصل معنا</a></p><small>© <span id="year"></span> DRAGON TOPUP</small></footer>
+<script>
+(function(){fetch("/dragon-logo.b64").then(function(r){if(!r.ok)throw Error("logo");return r.text()}).then(function(b){document.querySelectorAll("[data-dragon-logo]").forEach(function(img){img.src="data:image/webp;base64,"+b.trim()})}).catch(function(){})})();
+var all=[];
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function money(n,c){var v=Number(n);return (Number.isFinite(v)?v.toLocaleString("en-US",{minimumFractionDigits:0,maximumFractionDigits:2}):"—")+" "+c}
+function draw(){var q=document.getElementById("search").value.trim().toLowerCase(),cur=document.getElementById("currency").value;var rows=all.filter(function(x){return (!cur||x.currency===cur)&&(!q||(x.product_name+" "+x.category+" "+x.label).toLowerCase().includes(q))});var groups={};rows.forEach(function(x){(groups[x.category+"||"+x.product_name]||(groups[x.category+"||"+x.product_name]=[])).push(x)});var keys=Object.keys(groups);document.getElementById("priceGroups").innerHTML=keys.length?keys.map(function(k){var a=groups[k];return '<section class="price-product"><h2>'+esc(a[0].product_name)+'</h2><div class="cat">'+esc(a[0].category)+'</div><div class="price-list">'+a.map(function(x){return '<article class="price-item"><div><strong>'+esc(x.label)+'</strong><small>باقة شحن رقمية</small></div><b>'+money(x.price,x.currency)+'</b></article>'}).join("")+'</div></section>'}).join(""):'<div class="empty-prices"><strong>الباقات التفصيلية قيد التجهيز</strong><br>سيتم نشر كل باقة بعد اعتماد عدد الكوينز والسعر الخاص بالتطبيق أو اللعبة.</div>'}
+document.getElementById("search").addEventListener("input",draw);document.getElementById("currency").addEventListener("change",draw);document.getElementById("year").textContent=new Date().getFullYear();
+fetch("/api/public-prices").then(function(r){if(!r.ok)throw Error("prices");return r.json()}).then(function(x){all=x;draw()}).catch(function(){document.getElementById("priceGroups").innerHTML='<div class="empty-prices">تعذر تحميل الأسعار الآن. حاول مرة أخرى لاحقًا.</div>'});
+</script>
+</body></html>
