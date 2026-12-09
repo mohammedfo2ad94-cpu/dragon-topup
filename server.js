@@ -29,7 +29,16 @@ const appIcons={
 'Yalla':'https://play-lh.googleusercontent.com/eQYyiDwn5aHCvEpwW0O3OiecANKQeKhR-QAQOUqcrshnGxCsGSNEUrs3PrwgVdSbRWXD1W5vZHm6xZ6bck36Fw=w240-h480',
 'Litmatch':'https://play-lh.googleusercontent.com/cxLVdtG_OHtv-HBtkxGChXqusNW8iuQZYJ6YT9e_hcNYgkRusHYFQcmJtDqxy6y2PK-UzCuTgPk1ME6tGgMOxaY=w240-h480',
 'WePlay':'https://play-lh.googleusercontent.com/XTVmyW5YYls9GU5yz15WH7pmlKwHMvphji0c0DAEzINeWQEI3qaVVFBCOd9nl_2VqtXMNhhaqvhPnUHY8BKNHQ=w240-h480',
-'Hago':'https://play-lh.googleusercontent.com/igfqct-vw4I87Eg9Mi8CMbQh2XzOyFfE551sFdx2ZOcz0Bv-ZBX9ChXRdBvrqJq8QUcE8nZOhMRjReiNy1CeQw=w240-h480'
+'Hago':'https://play-lh.googleusercontent.com/igfqct-vw4I87Eg9Mi8CMbQh2XzOyFfE551sFdx2ZOcz0Bv-ZBX9ChXRdBvrqJq8QUcE8nZOhMRjReiNy1CeQw=w240-h480',
+'Poppo Live':'https://play-lh.googleusercontent.com/uxMEM4LC3Z-HMeReIkBNZ1wlpxRcBkwOZ-xIRH2IxsuNmezceugiPWOANSipi2JKXrIfVhSPaN4RPreWhJnX6A=w240-h480',
+'Likee Live':'https://play-lh.googleusercontent.com/5kFm2Or1bHsU_OEZWkrWPWTBol5V5lMYbZieFg8E_8iXjuarqkb6PEQnKW84nD6KPGvLySi_XZfY90dA0aFL=w240-h480',
+'MICO Live':'https://play-lh.googleusercontent.com/yDnZiDBszKXpyMqqcmONJrfv7u6UGrakxlPSqHrm2fICQAge3caJC59i27Go7k_ORi_UQ6ASYav-cNujPE4BHg=w240-h480',
+'Tango Live':'https://play-lh.googleusercontent.com/X_q9qoZub_aLBjVppLpD5M2J4HF4xcFxvkKGKp4Suj53LzTFiFjj-1u3NQViixBe6Jp5p6cYkZyD0NDOV5WYZg=w240-h480',
+'YoHo':'https://play-lh.googleusercontent.com/DwurZKy8M-beYIPEK7AdIFBUyTQkQrlLQtQLyjSDAv3VcTDHcb_LP8XCtQBRPx10nsWtCw0GiXe7GfLFHVYV2w=w240-h480',
+'SUGO':'https://play-lh.googleusercontent.com/D81CX9WcYfG8lyqVh7pml2mG6KrGXHCiXiqACktAj0CCgd0mbV-wQ3q1iNy1CW6CQai6SJDaROK_X6Ej6_-IAg=w240-h480',
+'SoulChill':'https://play-lh.googleusercontent.com/2CzmrbC4IbSEWQ_Vr_slE_B7CGHoyr7xkRSNzNDsh__i-3DTJ-xXgbQBDXe-7cUphjtrEKu_8x0SDJzSnXK4oQ=w240-h480',
+'StarMaker':'https://play-lh.googleusercontent.com/fcFo4Yt5XaiKetmDIjbx0C2IiJT1lNzRvqBrEO4LbgQB_jYJksaNwvvLvWltJAuBCPprCmPEwTpbrJl_6TEOlXM=w240-h480',
+'TikTok Coins':'https://play-lh.googleusercontent.com/2o7iuqPe-0msP3DvNhzoOgNo4eZ6GkL_RtGVeKyBn5UBQAW5cw-GW5V3wDOHB1yTQuqWzrFLFOv2u4_5ea1uhg=w240-h480'
 };
 const appNames=Object.keys(calculators);
 function calcFor(name,amount){const cfg=calculators[name];const value=Number(amount);if(!cfg||!Number.isFinite(value)||value<=0)throw new Error('أدخل مبلغًا صحيحًا');if(value+0.0001<cfg.min)throw new Error('الحد الأدنى لهذا التطبيق '+cfg.min.toFixed(2)+' جنيه');return {amount:Number(value.toFixed(2)),quantity:Math.floor(value*cfg.rate),unit:cfg.unit};}
