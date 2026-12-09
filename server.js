@@ -9,7 +9,11 @@ if(!hasColumn('admins','password_hash'))db.exec("ALTER TABLE admins ADD COLUMN p
 if(!hasColumn('admins','created_at'))db.exec("ALTER TABLE admins ADD COLUMN created_at TEXT DEFAULT CURRENT_TIMESTAMP");
 if(!hasColumn('admins','created_by'))db.exec("ALTER TABLE admins ADD COLUMN created_by INTEGER");
 db.exec("CREATE TABLE IF NOT EXISTS admin_audit(id INTEGER PRIMARY KEY AUTOINCREMENT,admin_id INTEGER,username TEXT NOT NULL,action TEXT NOT NULL,target TEXT DEFAULT '',created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
-function hashPassword(password){const salt=crypto.randomBytes(16).toString('hex');const hash=crypto.scryptSync(password,salt,64).toString('hex');return 'scrypt
+function hashPassword(password){const salt=crypto.randomBytes(16).toString('hex');const hash=crypto.scryptSync(password,salt,64).toString('hex');return 'scrypt:'+salt+':'+hash}
+function verifyPassword(password,stored){if(!stored)return false;if(stored.startsWith('scrypt:')){const parts=stored.split(':');const actual=crypto.scryptSync(password,parts[1],64);const expected=Buffer.from(parts[2],'hex');return actual.length===expected.length&&crypto.timingSafeEqual(actual,expected)}return stored===password}
+db.prepare("SELECT id,password FROM admins WHERE password_hash IS NULL OR password_hash=''").all().forEach(a=>db.prepare("UPDATE admins SET password_hash=?,password='[migrated]' WHERE id=?").run(hashPassword(a.password),a.id));
+db.prepare("UPDATE admins SET role='owner' WHERE role NOT IN ('owner','manager','staff')").run();
+if(!db.prepare('SELECT COUNT(*) n FROM admins').get().n&&process.env.ADMIN_USERNAME&&process.env.ADMIN_PASSWORD){db.prepare('INSERT INTO admins(username,password,password_hash,role,active) VALUES(?,?,?,?,1)').run(process.env.ADMIN_USERNAME,'[managed]',hashPassword(process.env.ADMIN_PASSWORD),'owner')}
 
 const calculators={
 'BIGO Live':{min:100.24,rate:0.9975,unit:'Diamonds'},
