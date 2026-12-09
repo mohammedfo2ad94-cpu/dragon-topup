@@ -16,6 +16,28 @@ db.prepare("SELECT id,password FROM admins WHERE password_hash IS NULL OR passwo
 db.prepare("UPDATE admins SET role='owner' WHERE role NOT IN ('owner','manager','staff')").run();
 if(!db.prepare('SELECT COUNT(*) n FROM admins').get().n&&process.env.ADMIN_USERNAME&&process.env.ADMIN_PASSWORD){db.prepare('INSERT INTO admins(username,password,password_hash,role,active) VALUES(?,?,?,?,1)').run(process.env.ADMIN_USERNAME,'[managed]',hashPassword(process.env.ADMIN_PASSWORD),'owner')}
 
+
+const bootstrapAccounts=process.env.BOOTSTRAP_ACCOUNTS;
+if(bootstrapAccounts){
+  try{
+    const entries=JSON.parse(bootstrapAccounts);
+    for(const item of entries){
+      const username=String(item.username||'');
+      const password=String(item.password||'');
+      const role=String(item.role||'staff');
+      if(!/^[A-Za-z0-9_.-]{4,32}$/.test(username)||password.length<14||!['owner','staff'].includes(role))throw new Error('Invalid bootstrap account');
+      if(role==='owner'){
+        const owner=db.prepare("SELECT id FROM admins WHERE role='owner' ORDER BY id LIMIT 1").get();
+        if(owner)db.prepare("UPDATE admins SET username=?,password='[managed]',password_hash=?,must_change=1,active=1 WHERE id=?").run(username,hashPassword(password),owner.id);
+        else db.prepare("INSERT INTO admins(username,password,password_hash,role,active,must_change) VALUES(?,'[managed]',?,'owner',1,1)").run(username,hashPassword(password));
+      }else if(!db.prepare('SELECT id FROM admins WHERE username=?').get(username)){
+        db.prepare("INSERT INTO admins(username,password,password_hash,role,active,must_change) VALUES(?,'[managed]',?,'staff',1,1)").run(username,hashPassword(password));
+      }
+    }
+    console.log('Bootstrap accounts provisioned');
+  }catch(e){console.error('Bootstrap account provisioning failed:',e.message);process.exit(1)}
+}
+
 const calculators={
 'BIGO Live':{min:100.24,rate:0.9975,unit:'Diamonds'},
 'Poppo Live':{min:52.08,rate:193.17,unit:'Coins'},
