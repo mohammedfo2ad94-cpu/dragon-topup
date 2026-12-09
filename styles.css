@@ -30,3 +30,5 @@ nav{display:flex;align-items:center;gap:10px}nav button,nav a{background:none;bo
 .calc-order{margin-top:20px;padding-top:12px;border-top:1px solid #684321}
 .product .app-icon-fallback{width:48px;height:48px;display:grid}
 @media(max-width:760px){.app-product-title h3{font-size:18px}.app-detail-head .app-icon,.app-detail-head .app-icon-fallback{width:58px;height:58px}}
+
+.app-icon-wrap.icon-failed .app-icon{display:none}.app-icon-wrap.icon-failed .app-icon-fallback{display:grid}
