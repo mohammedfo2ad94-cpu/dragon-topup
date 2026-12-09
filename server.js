@@ -29,7 +29,7 @@ app.use(session({
   resave:false, saveUninitialized:false,
   cookie:{httpOnly:true, sameSite:'lax', secure:process.env.NODE_ENV === 'production', maxAge: 8*60*60*1000}
 }));
-app.use(express.static(path.join(__dirname,'public')));
+app.use(express.static(__dirname));
 const auth = (req,res,next) => req.session.admin ? next() : res.status(401).json({error:'Unauthorized'});
 app.get('/api/catalog', (req,res) => {
   const products = db.prepare('SELECT * FROM products WHERE active=1 ORDER BY category,name').all();
@@ -82,5 +82,5 @@ app.delete('/api/admin/products/:id', auth, (req,res)=>{
   res.json({ok:true});
 });
 app.get('/health', (req,res)=>res.json({ok:true,app:'DRAGON TOPUP'}));
-app.get('*', (req,res)=>res.sendFile(path.join(__dirname,'public','index.html')));
+app.get('*', (req,res)=>res.sendFile(path.join(__dirname,'index.html')));
 app.listen(PORT,()=>console.log(`DRAGON TOPUP running on ${PORT}`));
