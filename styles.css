@@ -169,8 +169,8 @@ footer .brand{margin-bottom:20px}
 
 /* Signature visual system — dragon crest and grouped brand mosaics */
 .hero{position:relative;min-height:clamp(650px,78vh,850px);display:flex;align-items:center}
-.hero-copy{z-index:3;max-width:650px}
-.hero-visual{position:absolute;z-index:1;inset:4% 3% 4% auto;width:min(51%,760px);display:flex;align-items:center;justify-content:center;pointer-events:none}
+.hero-copy{z-index:3;width:53%;max-width:700px;margin-left:auto}
+.hero-visual{position:absolute;z-index:1;inset:4% auto 4% 3%;width:min(48%,700px);display:flex;align-items:center;justify-content:center;pointer-events:none}
 .dragon-crest{width:min(88%,620px);aspect-ratio:420/460;display:grid;place-items:center;position:relative;filter:drop-shadow(0 24px 55px rgba(0,0,0,.6))}
 .dragon-crest:before{content:"";position:absolute;inset:10%;border-radius:50%;background:radial-gradient(circle,rgba(159,51,34,.22),rgba(217,181,109,.08) 43%,transparent 70%);filter:blur(18px)}
 .dragon-crest svg{width:100%;height:100%;position:relative;overflow:visible}
@@ -207,7 +207,7 @@ footer .brand{margin-bottom:20px}
  .hero-visual{inset:0 0 auto;width:100%;height:55%;opacity:.88}
  .dragon-crest{width:min(82vw,370px);height:100%}
  .visual-caption{bottom:0;right:50%;transform:translateX(50%);white-space:nowrap}
- .hero-copy{max-width:100%}
+ .hero-copy{width:100%;max-width:100%;margin-left:0}
  .category-tile{min-height:0;gap:14px;padding:16px}
  .category-art{height:160px;gap:7px;padding:12px}
  .art-logo{width:42px;height:42px;padding:8px}
