@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#08090b">
+<meta name="description" content="بيانات التواصل الرسمية لمتجر DRAGON TOPUP">
+<title>تواصل معنا | DRAGON TOPUP</title>
+<link rel="stylesheet" href="/styles.css">
+<style>
+.contact-wrap{max-width:900px;margin:0 auto;padding:72px 7% 90px;min-height:65vh}
+.contact-card{background:linear-gradient(145deg,#171719,#101114);border:1px solid rgba(217,181,109,.35);border-radius:12px;padding:clamp(22px,5vw,42px);box-shadow:0 18px 55px #0007}
+.contact-list{display:grid;gap:14px;margin-top:28px}
+.contact-item{padding:17px 19px;border:1px solid #3c3025;border-radius:8px;background:#ffffff06}
+.contact-item span{display:block;color:#b9a99d;font-size:12px;margin-bottom:5px}
+.contact-item strong,.contact-item a{color:#f5f0e7;font-size:16px;text-decoration:none;overflow-wrap:anywhere}
+.contact-item a:hover{color:#d9b56d}
+.contact-note{color:#b9a99d;font-size:12px;line-height:2;margin-top:22px}
+.page-actions{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+@media(max-width:760px){.contact-wrap{padding:44px 6% 65px}}
+</style>
+</head>
+<body>
+<header class="top">
+<a class="brand" href="/"><span class="mark"><img data-dragon-logo class="dragon-emblem" alt="شعار التنين DRAGON TOPUP"></span><span>DRAGON <b>TOPUP</b><small>متجرك للشحن الرقمي</small></span></a>
+<nav><a href="/">الرئيسية</a><a href="/contact.html">تواصل معنا</a></nav>
+</header>
+<main class="contact-wrap">
+<div class="eyebrow">DRAGON TOPUP · CONTACT</div>
+<h1 style="font:800 clamp(32px,5vw,48px) Cairo;margin:12px 0 24px">تواصل <em style="color:#d9b56d;font-style:normal">معنا</em></h1>
+<section class="contact-card">
+<p style="color:#d0c2b7;line-height:2;margin:0">يسعد فريق DRAGON TOPUP باستقبال استفساراتكم ومتابعة طلبات الشحن والخدمات الرقمية عبر بيانات التواصل التالية.</p>
+<div class="contact-list">
+<div class="contact-item"><span>العنوان الجغرافي · Location</span><strong>محافظة القاهرة، جمهورية مصر العربية</strong></div>
+<div class="contact-item"><span>رقم الهاتف · Phone</span><a href="tel:01097425234" dir="ltr">01097425234</a></div>
+<div class="contact-item"><span>البريد الإلكتروني · Email</span><a href="mailto:Mohammedfou2ad94@gmail.com">Mohammedfou2ad94@gmail.com</a></div>
+</div>
+<p class="contact-note">العنوان المعروض حاليًا هو المحافظة فقط، وليس عنوان مكتب أو شارع تفصيلي. يتم تنفيذ الطلبات يدويًا، ولا يُطلب من العملاء مشاركة كلمات المرور أو رموز التحقق.</p>
+<div class="page-actions"><a class="goldbtn" href="/">العودة للمتجر</a><a class="goldbtn" href="mailto:Mohammedfou2ad94@gmail.com">راسلنا عبر البريد</a></div>
+</section>
+</main>
+<footer><a class="brand" href="/"><span>DRAGON <b>TOPUP</b></span></a><p>© <span id="year"></span> DRAGON TOPUP. جميع الحقوق محفوظة.</p></footer>
+<script>(function(){document.getElementById("year").textContent=new Date().getFullYear();fetch("/dragon-logo.b64").then(function(r){if(!r.ok)throw new Error("logo");return r.text()}).then(function(b){document.querySelectorAll("[data-dragon-logo]").forEach(function(img){img.src="data:image/webp;base64,"+b.trim()})}).catch(function(){document.querySelectorAll("[data-dragon-logo]").forEach(function(img){img.style.display="none"})})})();</script>
+</body>
+</html>
