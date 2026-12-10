@@ -112,7 +112,8 @@ app.get('/',sendRootFile('index.html'));app.get('/index.html',sendRootFile('inde
 ['privacy.html','terms.html','refunds.html','fulfillment.html','faq.html'].forEach(function(file){app.get('/'+file,sendRootFile(file))});
 app.get('/prices.html',function(req,res){res.redirect('/?page=prices')});
 app.get('/styles.css',sendRootFile('styles.css'));app.get('/app.js',sendRootFile('app.js'));app.get('/admin.js',sendRootFile('admin.js'));
-app.get('/dragon-logo.b64',function(req,res){const f=path.join(__dirname,'dragon-logo.b64');if(!fs.existsSync(f))return res.status(404).type('text').send('Logo unavailable');res.type('text/plain').sendFile(f)});\napp.get('/dragon-topup-image.png',function(req,res){res.type('image/png').sendFile(path.join(__dirname,'E2F4228C-15B2-4B83-8E76-CCF8A5D7D281.png'))});
+app.get('/dragon-logo.b64',function(req,res){const f=path.join(__dirname,'dragon-logo.b64');if(!fs.existsSync(f))return res.status(404).type('text').send('Logo unavailable');res.type('text/plain').sendFile(f)});
+app.get('/dragon-topup-image.png',function(req,res){res.type('image/png').sendFile(path.join(__dirname,'E2F4228C-15B2-4B83-8E76-CCF8A5D7D281.png'))});
 app.get('/favicon.svg',function(req,res){res.sendFile(path.join(PUBLIC_DIR,'favicon.svg'))});
 app.get('/robots.txt',function(req,res){res.type('text/plain').sendFile(path.join(PUBLIC_DIR,'robots.txt'))});
 app.get('/sitemap.xml',function(req,res){res.type('application/xml').sendFile(path.join(PUBLIC_DIR,'sitemap.xml'))});
