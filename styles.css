@@ -414,3 +414,14 @@ body{overflow-x:hidden}
 .art-logo .art-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;border-radius:inherit;color:#f3c65b;font:700 15px Oswald;background:linear-gradient(145deg,#29180f,#0b0908)}
 .art-logo.art-failed .art-fallback{display:flex}
 .mark .dragon-emblem,.dragon-hero-image{mix-blend-mode:normal!important}
+
+
+/* Brand-safe icon system: always show a readable product mark, never a broken-image glyph. */
+.app-icon-wrap{overflow:hidden;isolation:isolate}
+.app-icon-wrap .app-icon-fallback{display:grid!important;place-items:center;position:absolute;inset:0;z-index:0;width:100%;height:100%;font-size:clamp(10px,2.6vw,15px);font-weight:900;letter-spacing:.2px;line-height:1;text-align:center;padding:3px;overflow:hidden}
+.app-icon-wrap .app-icon{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent}
+.app-icon-wrap.icon-failed .app-icon{display:none!important}
+.art-logo{position:relative;overflow:hidden;isolation:isolate}
+.art-logo .art-fallback{display:grid;position:absolute;inset:0;z-index:0;place-items:center;width:100%;height:100%;font-size:clamp(10px,2.2vw,15px);font-weight:900;letter-spacing:.15px;line-height:1;text-align:center;padding:3px}
+.art-logo img{position:relative;z-index:1;width:100%;height:100%;object-fit:contain;background:transparent}
+.art-logo.art-failed img{display:none}
