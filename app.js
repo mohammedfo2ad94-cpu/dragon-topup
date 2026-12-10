@@ -89,24 +89,19 @@ $('#orderForm').onsubmit=function(e){e.preventDefault();var data=Object.fromEntr
 async function track(e){e.preventDefault();var code=$('#trackForm [name=code]').value;try{var r=await fetch('/api/orders/'+encodeURIComponent(code)),d=await r.json();if(!r.ok)throw Error(d.error);var states={Pending:t('قيد المراجعة','Pending'),Processing:t('قيد التنفيذ','Processing'),Completed:t('مكتمل','Completed'),Cancelled:t('ملغي','Cancelled')};$('#trackResult').innerHTML='<div class="panel"><h3>'+esc(d.order_code)+'</h3><p>'+esc(d.product_name)+' — '+esc(d.package_label)+'</p><p>'+t('الحالة: ','Status: ')+esc(states[d.status]||d.status)+'</p><p class="muted">'+t('تاريخ الطلب: ','Created: ')+esc(d.created_at)+'</p></div>'}catch(x){$('#trackResult').textContent=x.message}}
 $('#lang').onclick=function(){lang=lang==='ar'?'en':'ar';localStorage.setItem('dt-lang',lang);render()};$('#year').textContent=new Date().getFullYear();async function load(){try{var results=await Promise.all([fetch('/api/catalog'),fetch('/api/calculators')]);catalog=await results[0].json();calculators=await results[1].json()}catch(e){catalog=[];calculators=[]}var u=new URL(location.href);view={page:u.searchParams.get('page')||'home',id:u.searchParams.get('id')||''};render()}setLang();load();
 
-/* Keep the original dragon emblem attached to dynamically rendered hero content. */
+/* Use the original PNG from the repository root for the hero emblem. */
 (function(){
-  var dragonData=null, pending=false;
+  var dragonImage='/dragon-topup-image.png';
   function paint(root){
-    if(!dragonData)return;
     (root||document).querySelectorAll('[data-dragon-logo]').forEach(function(img){
       if(img.dataset.logoReady)return;
-      img.src=dragonData;img.dataset.logoReady='1';
+      img.src=dragonImage;
+      img.dataset.logoReady='1';
     });
   }
   var target=document.getElementById('app');
   if(target){
     new MutationObserver(function(){paint(target)}).observe(target,{childList:true,subtree:true});
   }
-  if(!pending){
-    pending=true;
-    fetch('/dragon-logo.b64').then(function(r){if(!r.ok)throw Error('logo');return r.text()})
-      .then(function(b){dragonData='data:image/webp;base64,'+b.trim();paint(document)})
-      .catch(function(){});
-  }
+  paint(document);
 })();
