@@ -94,7 +94,8 @@ if(xenaProduct){
  const xenaQuantities=[10000,15000,20000,25000,30000,35000,40000,45000,50000,75000,100000,125000,150000,200000,250000,300000,350000,400000,450000,500000,550000,600000,650000,700000,750000,800000,850000,900000,950000,1000000,2000000,3000000,4000000,5000000,6000000,7000000,8000000,9000000,10000000];
  const addXenaPackages=db.transaction(function(){xenaQuantities.forEach(function(quantity){const label=quantity.toLocaleString('en-US')+' Coins';const price=Number((quantity/160).toFixed(2));addXenaPackage.run(xenaProduct.id,label,price,xenaProduct.id,label)})});
  addXenaPackages();
- db.prepare("UPDATE products SET player_label='Xena ID' WHERE id=? AND (player_label='Player ID / Account ID' OR player_label='')").run(xenaProduct.id);
+ db.prepare("UPDATE products SET requires_player_id=1,player_label='Xena ID' WHERE id=?").run(xenaProduct.id);
+ db.prepare("UPDATE packages SET price=CAST((CAST(REPLACE(REPLACE(label,' Coins',''),',','') AS REAL)/160)+0.999999 AS INTEGER),currency='EGP' WHERE product_id=?").run(xenaProduct.id);
 }
 
 let sessionSecret=process.env.SESSION_SECRET;if(!sessionSecret){let saved=db.prepare("SELECT value FROM app_settings WHERE key='session_secret'").get();if(!saved){sessionSecret=crypto.randomBytes(48).toString('hex');db.prepare("INSERT INTO app_settings(key,value) VALUES('session_secret',?)").run(sessionSecret)}else sessionSecret=saved.value;}
