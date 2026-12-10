@@ -1,1 +1,1 @@
-{"name":"DRAGON TOPUP","short_name":"DRAGON TOPUP","start_url":"/","display":"standalone","background_color":"#090909","theme_color":"#090909","icons":[{"src":"/favicon.svg","sizes":"any","type":"image/svg+xml"}]}
+{"name":"DRAGON TOPUP","short_name":"DRAGON TOPUP","start_url":"/","display":"standalone","background_color":"#090909","theme_color":"#090909","icons":[{"src":"/assets/dragon-mark.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}

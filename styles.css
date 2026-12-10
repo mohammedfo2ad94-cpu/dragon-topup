@@ -405,3 +405,12 @@ body{overflow-x:hidden}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
 
 .art-logo{position:relative}.art-fallback{display:none;position:absolute;inset:0;place-items:center;color:#f3c65b;font:700 16px Oswald;background:linear-gradient(145deg,#29180f,#0b0908);border-radius:inherit}.art-failed .art-fallback{display:grid}
+
+
+/* Reliable local icon fallbacks: never show broken-image placeholders. */
+.app-icon-wrap{overflow:hidden;border-radius:13px;background:linear-gradient(145deg,#7d2418,#17100d 65%,#b27a25)}
+.app-icon-wrap .app-icon-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;border:1px solid #d9b56d;border-radius:inherit;background:linear-gradient(145deg,#7d2418,#17100d 65%,#b27a25);color:#f6d47c;font:800 16px Oswald;letter-spacing:1px;box-shadow:0 4px 16px #0008}
+.app-icon-wrap.icon-failed .app-icon-fallback,.app-icon-wrap:not(:has(.app-icon)) .app-icon-fallback{display:flex}
+.art-logo .art-fallback{display:none;position:absolute;inset:0;align-items:center;justify-content:center;border-radius:inherit;color:#f3c65b;font:700 15px Oswald;background:linear-gradient(145deg,#29180f,#0b0908)}
+.art-logo.art-failed .art-fallback{display:flex}
+.mark .dragon-emblem,.dragon-hero-image{mix-blend-mode:normal!important}
