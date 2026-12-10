@@ -1,0 +1,21 @@
+name: Validate DRAGON TOPUP
+on:
+  push:
+    branches:
+      - upgrade/storefront-admin-security
+  pull_request:
+    branches:
+      - main
+jobs:
+  syntax:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check JavaScript syntax
+        run: |
+          node --check server.js
+          node --check app.js
+          node --check admin.js
