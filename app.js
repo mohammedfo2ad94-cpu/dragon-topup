@@ -18,15 +18,17 @@ var marks={
 return marks[name]||String(name||'DT').split(/\s+/).map(function(x){return x[0]}).slice(0,3).join('').toUpperCase();
 }
 function appIcon(p){
-var slug=({'PUBG Mobile':'pubg','Free Fire':'freefire','Mobile Legends':'mobilelegends','Call of Duty Mobile':'callofduty','Roblox':'roblox','Fortnite':'fortnite','Genshin Impact':'genshinimpact','Clash of Clans':'clashofclans','Clash Royale':'clashroyale','PlayStation Store':'playstation','Xbox Gift Cards':'xbox','Steam Wallet':'steam','Google Play':'googleplay','Apple Gift Card':'apple','Nintendo eShop':'nintendo','TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];
-var src=p.icon||(slug?logoSrc(slug):'');
 var initials=esc(brandShort(p.name));
+/* Use reliable text marks for brands whose external logo assets have been failing. */
+var fallbackOnly=['Clash of Clans','Clash Royale','PlayStation Store','Xbox Gift Cards','Steam Wallet','Google Play','Apple Gift Card','Nintendo eShop'];
+var slug=({'PUBG Mobile':'pubg','Free Fire':'freefire','Mobile Legends':'mobilelegends','Call of Duty Mobile':'callofduty','Roblox':'roblox','Fortnite':'fortnite','Genshin Impact':'genshinimpact','Clash of Clans':'clashofclans','Clash Royale':'clashroyale','PlayStation Store':'playstation','Xbox Gift Cards':'xbox','Steam Wallet':'steam','Google Play':'googleplay','Apple Gift Card':'apple','Nintendo eShop':'nintendo','TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];
+var src=fallbackOnly.indexOf(p.name)>=0?'':(p.icon||(slug?logoSrc(slug):''));
 return '<span class="app-icon-wrap'+(src?'':' icon-failed')+'">'+(src?'<img class="app-icon" src="'+esc(src)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'icon-failed\')">':'')+'<span class="app-icon-fallback" aria-hidden="true">'+initials+'</span></span>';
 }
 function logoSrc(slug){return 'https://cdn.simpleicons.org/'+slug+'/D9B56D'}
 var categoryLogos={
-games:[['PUBG Mobile','pubg'],['Free Fire','freefire'],['Call of Duty Mobile','callofduty'],['Roblox','roblox'],['Fortnite','fortnite'],['Genshin Impact','genshinimpact'],['Clash of Clans','clashofclans'],['Clash Royale','clashroyale'],['Mobile Legends','mobilelegends'],['Arena Breakout',''],['Honor of Kings',''],['League of Legends',''],['Minecraft',''],['EA SPORTS FC Mobile','']],
-cards:[['PlayStation Store','playstation'],['Xbox Gift Cards','xbox'],['Steam Wallet','steam'],['Google Play','googleplay'],['Apple Gift Card','apple'],['Nintendo eShop','nintendo']]
+games:[['PUBG Mobile','pubg'],['Free Fire','freefire'],['Call of Duty Mobile','callofduty'],['Roblox','roblox'],['Fortnite','fortnite'],['Genshin Impact','genshinimpact'],['Clash of Clans',''],['Clash Royale',''],['Mobile Legends','mobilelegends'],['Arena Breakout',''],['Honor of Kings',''],['League of Legends',''],['Minecraft',''],['EA SPORTS FC Mobile','']],
+cards:[['PlayStation Store',''],['Xbox Gift Cards',''],['Steam Wallet',''],['Google Play',''],['Apple Gift Card',''],['Nintendo eShop','']]
 };
 function categoryArtwork(c){
 var items=(c.id==='apps'?catalog.filter(function(p){return p.categoryKey==='apps'}).map(function(p){var slug=({'TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];return {name:p.name,src:p.icon||(slug?logoSrc(slug):'')}}):(categoryLogos[c.id]||[]).map(function(x){return {name:x[0],src:x[1]?logoSrc(x[1]):''}}));
