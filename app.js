@@ -29,7 +29,7 @@ games:[['PUBG Mobile','pubg'],['Free Fire','freefire'],['Call of Duty Mobile','c
 cards:[['PlayStation Store','playstation'],['Xbox Gift Cards','xbox'],['Steam Wallet','steam'],['Google Play','googleplay'],['Apple Gift Card','apple'],['Nintendo eShop','nintendo']]
 };
 function categoryArtwork(c){
-var items=(c.id==='apps'?catalog.filter(function(p){return p.categoryKey==='apps'}).map(function(p){return {name:p.name,src:p.icon||logoSrc((({'TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name]||''))}}):(categoryLogos[c.id]||[]).map(function(x){return {name:x[0],src:x[1]?logoSrc(x[1]):''}}));
+var items=(c.id==='apps'?catalog.filter(function(p){return p.categoryKey==='apps'}).map(function(p){var slug=({'TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];return {name:p.name,src:p.icon||(slug?logoSrc(slug):'')}}):(categoryLogos[c.id]||[]).map(function(x){return {name:x[0],src:x[1]?logoSrc(x[1]):''}}));
 return '<div class="category-art '+c.id+'-art" aria-label="'+esc(t('شعارات المنتجات','Product logos'))+'">'+items.slice(0,c.id==='apps'?18:18).map(function(x,i){
 var mark=esc(brandShort(x.name));
 return '<span class="art-logo" style="--i:'+i+'" title="'+esc(x.name)+'"><span class="art-fallback">'+mark+'</span>'+(x.src?'<img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.name)+'" onerror="this.parentNode.classList.add(\\'art-failed\\');this.remove()">':'')+'</span>';
