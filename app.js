@@ -15,13 +15,13 @@ var marks={
 'PlayStation Store':'PS','Xbox Gift Cards':'XBOX','Steam Wallet':'STEAM','Google Play':'GP','Apple Gift Card':'APPLE','Nintendo eShop':'N',
 'TikTok Coins':'TT','Discord Nitro':'DC','BIGO Live':'BG','Poppo Live':'PP','Likee Live':'LK','MICO Live':'MC','Tango Live':'TG','Chamet':'CH','YoHo':'YH','Yalla':'YL','WePlay':'WP','Hago':'HG','SUGO':'SG','SoulChill':'SC','StarMaker':'SM','Litmatch':'LM','Hakuna Live':'HK','Xena Live':'XENA'
 };
-return marks[name]||String(name||'DT').split(/\\s+/).map(function(x){return x[0]}).slice(0,3).join('').toUpperCase();
+return marks[name]||String(name||'DT').split(/\s+/).map(function(x){return x[0]}).slice(0,3).join('').toUpperCase();
 }
 function appIcon(p){
 var slug=({'PUBG Mobile':'pubg','Free Fire':'freefire','Mobile Legends':'mobilelegends','Call of Duty Mobile':'callofduty','Roblox':'roblox','Fortnite':'fortnite','Genshin Impact':'genshinimpact','Clash of Clans':'clashofclans','Clash Royale':'clashroyale','PlayStation Store':'playstation','Xbox Gift Cards':'xbox','Steam Wallet':'steam','Google Play':'googleplay','Apple Gift Card':'apple','Nintendo eShop':'nintendo','TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];
 var src=p.icon||(slug?logoSrc(slug):'');
 var initials=esc(brandShort(p.name));
-return '<span class="app-icon-wrap'+(src?'':' icon-failed')+'">'+(src?'<img class="app-icon" src="'+esc(src)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\\'none\\';this.parentNode.classList.add(\\'icon-failed\\')">':'')+'<span class="app-icon-fallback" aria-hidden="true">'+initials+'</span></span>';
+return '<span class="app-icon-wrap'+(src?'':' icon-failed')+'">'+(src?'<img class="app-icon" src="'+esc(src)+'" alt="'+esc(p.name)+'" loading="lazy" onerror="this.style.display=\'none\';this.parentNode.classList.add(\'icon-failed\')">':'')+'<span class="app-icon-fallback" aria-hidden="true">'+initials+'</span></span>';
 }
 function logoSrc(slug){return 'https://cdn.simpleicons.org/'+slug+'/D9B56D'}
 var categoryLogos={
@@ -32,7 +32,7 @@ function categoryArtwork(c){
 var items=(c.id==='apps'?catalog.filter(function(p){return p.categoryKey==='apps'}).map(function(p){var slug=({'TikTok Coins':'tiktok','Discord Nitro':'discord','BIGO Live':'bigo'})[p.name];return {name:p.name,src:p.icon||(slug?logoSrc(slug):'')}}):(categoryLogos[c.id]||[]).map(function(x){return {name:x[0],src:x[1]?logoSrc(x[1]):''}}));
 return '<div class="category-art '+c.id+'-art" aria-label="'+esc(t('شعارات المنتجات','Product logos'))+'">'+items.slice(0,c.id==='apps'?18:18).map(function(x,i){
 var mark=esc(brandShort(x.name));
-return '<span class="art-logo" style="--i:'+i+'" title="'+esc(x.name)+'"><span class="art-fallback">'+mark+'</span>'+(x.src?'<img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.name)+'" onerror="this.parentNode.classList.add(\\'art-failed\\');this.remove()">':'')+'</span>';
+return '<span class="art-logo" style="--i:'+i+'" title="'+esc(x.name)+'"><span class="art-fallback">'+mark+'</span>'+(x.src?'<img loading="lazy" src="'+esc(x.src)+'" alt="'+esc(x.name)+'" onerror="this.parentNode.classList.add(\'art-failed\');this.remove()">':'')+'</span>';
 }).join('')+'</div>';
 }
 function tiles(){return cats.map(function(c){return '<button class="tile category-tile '+c.id+'" data-cat="'+c.id+'">'+categoryArtwork(c)+'<div class="tile-content"><div class="tile-kicker">'+t('مجموعة مختارة','CURATED COLLECTION')+'</div><h3>'+t(c.ar,c.en)+'</h3><p>'+t(c.id==='games'?'أشهر الألعاب والشحن داخل اللعبة':c.id==='cards'?'بطاقات المنصات والمتاجر الرقمية':'أيقونات تطبيقات الصوت والدردشة والبث المباشر',c.id==='games'?'Top games and in-game credits':c.id==='cards'?'Platform and digital store gift cards':'Voice, chat and live streaming apps')+'</p><span class="tile-link">'+t('استكشف المجموعة','EXPLORE COLLECTION')+' <b>↗</b></span></div></button>'}).join('')}
