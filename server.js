@@ -10,6 +10,11 @@ if(!hasColumn('products','requires_player_id'))db.exec("ALTER TABLE products ADD
 if(!hasColumn('products','requires_server_id'))db.exec("ALTER TABLE products ADD COLUMN requires_server_id INTEGER NOT NULL DEFAULT 0");
 if(!hasColumn('products','player_label'))db.exec("ALTER TABLE products ADD COLUMN player_label TEXT NOT NULL DEFAULT 'Player ID / Account ID'");
 if(!hasColumn('products','server_label'))db.exec("ALTER TABLE products ADD COLUMN server_label TEXT NOT NULL DEFAULT 'Server / Region'");
+if(!hasColumn('orders','payment_id'))db.exec("ALTER TABLE orders ADD COLUMN payment_id TEXT");
+if(!hasColumn('orders','payment_status'))db.exec("ALTER TABLE orders ADD COLUMN payment_status TEXT NOT NULL DEFAULT 'not_created'");
+if(!hasColumn('orders','payment_test_mode'))db.exec("ALTER TABLE orders ADD COLUMN payment_test_mode INTEGER NOT NULL DEFAULT 0");
+if(!hasColumn('orders','payment_transaction_id'))db.exec("ALTER TABLE orders ADD COLUMN payment_transaction_id TEXT");
+db.exec("CREATE TABLE IF NOT EXISTS daftar_webhook_deliveries(delivery_id TEXT PRIMARY KEY,event TEXT NOT NULL,payment_id TEXT NOT NULL,received_at TEXT DEFAULT CURRENT_TIMESTAMP)");
 db.exec("CREATE TABLE IF NOT EXISTS order_events(id INTEGER PRIMARY KEY AUTOINCREMENT,order_id INTEGER NOT NULL,order_code TEXT NOT NULL,event TEXT NOT NULL,details TEXT DEFAULT '',created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
 db.exec("CREATE INDEX IF NOT EXISTS idx_orders_created ON orders(created_at);CREATE INDEX IF NOT EXISTS idx_orders_status ON orders(status);CREATE INDEX IF NOT EXISTS idx_order_events_id ON order_events(id)");
 db.prepare("UPDATE products SET requires_player_id=0 WHERE category='البطاقات الرقمية'").run();
@@ -160,9 +165,9 @@ class SQLiteSessionStore extends session.Store{get(sid,cb){try{const row=db.prep
 
 const PUBLIC_DIR=path.join(__dirname,'public');fs.mkdirSync(PUBLIC_DIR,{recursive:true});
 app.use(helmet({contentSecurityPolicy:{directives:{defaultSrc:["'self'"],scriptSrc:["'self'","'unsafe-inline'"],styleSrc:["'self'","'unsafe-inline'",'https://fonts.googleapis.com'],fontSrc:["'self'",'data:','https://fonts.gstatic.com'],imgSrc:["'self'",'data:','https://play-lh.googleusercontent.com','https://cdn.simpleicons.org'],connectSrc:["'self'"],objectSrc:["'none'"],baseUri:["'self'"],formAction:["'self'"],frameAncestors:["'none'"]}},referrerPolicy:{policy:'strict-origin-when-cross-origin'},crossOriginResourcePolicy:{policy:'same-origin'}}));
-app.use(express.json({limit:'100kb'}));app.use(express.urlencoded({extended:false}));
+app.use(express.json({limit:'100kb',verify:function(req,res,buf){req.rawBody=Buffer.from(buf)}}));app.use(express.urlencoded({extended:false}));
 app.use(session({store:new SQLiteSessionStore(),secret:sessionSecret,resave:false,saveUninitialized:false,cookie:{httpOnly:true,sameSite:'lax',secure:'auto',maxAge:28800000}}));
-app.use(function(req,res,next){if(!['POST','PUT','PATCH','DELETE'].includes(req.method))return next();if(!req.path.startsWith('/api/'))return next();const origin=req.get('origin');if(!origin)return res.status(403).json({error:'الطلب مرفوض: مصدر غير معروف'});try{if(new URL(origin).host!==req.get('host'))return res.status(403).json({error:'الطلب مرفوض: مصدر غير مطابق'})}catch(e){return res.status(403).json({error:'مصدر الطلب غير صالح'})}next()});
+app.use(function(req,res,next){if(req.path==='/api/webhooks/daftar-cash')return next();if(!['POST','PUT','PATCH','DELETE'].includes(req.method))return next();if(!req.path.startsWith('/api/'))return next();const origin=req.get('origin');if(!origin)return res.status(403).json({error:'الطلب مرفوض: مصدر غير معروف'});try{if(new URL(origin).host!==req.get('host'))return res.status(403).json({error:'الطلب مرفوض: مصدر غير مطابق'})}catch(e){return res.status(403).json({error:'مصدر الطلب غير صالح'})}next()});
 app.use('/assets',express.static(PUBLIC_DIR,{dotfiles:'deny',index:false,fallthrough:false,immutable:true,maxAge:'7d'}));
 function sendRootFile(file){return function(req,res){res.sendFile(path.join(__dirname,file))}}
 app.get('/',sendRootFile('index.html'));app.get('/index.html',sendRootFile('index.html'));app.get('/admin.html',sendRootFile('admin.html'));app.get('/contact.html',sendRootFile('contact.html'));
@@ -196,7 +201,85 @@ app.get('/api/catalog',function(req,res){const ps=db.prepare("SELECT * FROM prod
 app.get('/api/calculators',function(req,res){res.json(db.prepare("SELECT p.id,p.name,c.min_amount min,c.unit,c.enabled FROM calculator_configs c JOIN products p ON p.id=c.product_id WHERE p.active=1 AND c.enabled=1 ORDER BY p.name").all().map(function(x){return Object.assign(x,{icon:appIcons[x.name]||''})}))});
 const publicLimits=new Map();function limitPublic(key,max,windowMs){const now=Date.now(),x=publicLimits.get(key)||{count:0,start:now};if(now-x.start>windowMs){x.count=0;x.start=now}x.count++;publicLimits.set(key,x);return x.count<=max}
 app.post('/api/calculate',function(req,res){if(!limitPublic('calc:'+req.ip,50,600000))return res.status(429).json({error:'طلبات كثيرة. حاول بعد قليل.'});try{const b=req.body||{},p=db.prepare('SELECT name FROM products WHERE id=? AND active=1').get(Number(b.productId));if(!p||!calculators[p.name])return res.status(404).json({error:'الحاسبة غير متاحة لهذا التطبيق'});const result=calcFor(p.name,b.amount);res.json(result)}catch(e){res.status(400).json({error:e.message})}});
-app.post('/api/orders',function(req,res){if(!req.session.customer)return res.status(401).json({error:'سجل الدخول لإتمام الطلب'});if(!limitPublic('order:'+req.ip,5,600000))return res.status(429).json({error:'تم تجاوز عدد الطلبات المسموح. حاول بعد قليل.'});const b=req.body||{},name=String(b.customerName||''),wa=String(b.whatsapp||'');if(!name.trim()||!wa.trim())return res.status(400).json({error:'أكمل الاسم ورقم واتساب'});let productName='',label='',price=0,currency='EGP',product=null;if(b.productId&&b.amount){product=db.prepare('SELECT * FROM products WHERE id=? AND active=1').get(Number(b.productId));if(!product||product.name==='Xena Live'||!calculators[product.name])return res.status(404).json({error:'التطبيق غير موجود'});const p=product;try{const q=calcFor(p.name,b.amount);productName=p.name;label=q.quantity.toLocaleString('en-US')+' '+q.unit+' — شحن '+q.amount.toFixed(2)+' EGP';price=q.amount;}catch(e){return res.status(400).json({error:e.message})}}else if(b.packageId){const pack=db.prepare('SELECT pa.*,pr.name product_name,pr.id product_id,pr.requires_player_id,pr.requires_server_id,pr.player_label,pr.server_label FROM packages pa JOIN products pr ON pr.id=pa.product_id WHERE pa.id=? AND pr.active=1').get(Number(b.packageId));if(!pack)return res.status(404).json({error:'الباقة غير موجودة'});product=pack;productName=pack.product_name;label=pack.label;price=pack.price;currency=pack.currency}else if(b.productId){product=db.prepare('SELECT * FROM products WHERE id=? AND active=1').get(Number(b.productId));if(!product)return res.status(404).json({error:'المنتج غير موجود'});productName=product.name;label='طلب تسعير يدوي — يتم تأكيد السعر والتوفر بعد مراجعة الطلب';price=0;currency='EGP'}else return res.status(400).json({error:'اختر خدمة أو باقة صحيحة'});if(product&&product.requires_player_id&&!String(b.playerId||'').trim())return res.status(400).json({error:product.player_label+' مطلوب'});if(product&&product.requires_server_id&&!String(b.serverId||'').trim())return res.status(400).json({error:product.server_label+' مطلوب'});if(name.trim().length<2||name.length>100||wa.trim().length<6||wa.length>40)return res.status(400).json({error:'راجع الاسم ورقم واتساب'});if(String(b.notes||'').length>1000)return res.status(400).json({error:'الملاحظات أطول من المسموح'});const code='DT'+crypto.randomBytes(10).toString('hex').toUpperCase();const ins=db.prepare('INSERT INTO orders(order_code,product_name,package_label,price,currency,customer_name,email,whatsapp,player_id,server_id,notes,user_id) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)').run(code,productName,label,price,currency,name.trim(),db.prepare('SELECT email FROM customers WHERE id=?').get(req.session.customer.id).email,wa.trim(),String(b.playerId||'').slice(0,120).trim(),String(b.serverId||'').slice(0,120).trim(),String(b.notes||'').trim(),req.session.customer.id);db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'created','طلب جديد');res.json({ok:true,orderCode:code})});
+app.post('/api/orders',async function(req,res){
+if(!req.session.customer)return res.status(401).json({error:'سجل الدخول لإتمام الطلب'});
+if(!limitPublic('order:'+req.ip,5,600000))return res.status(429).json({error:'تم تجاوز عدد الطلبات المسموح. حاول بعد قليل.'});
+const b=req.body||{},name=String(b.customerName||''),wa=String(b.whatsapp||'');
+if(!name.trim()||!wa.trim())return res.status(400).json({error:'أكمل الاسم ورقم واتساب'});
+let productName='',label='',price=0,currency='EGP',product=null;
+if(b.productId&&b.amount){
+ product=db.prepare('SELECT * FROM products WHERE id=? AND active=1').get(Number(b.productId));
+ if(!product||product.name==='Xena Live'||!calculators[product.name])return res.status(404).json({error:'التطبيق غير موجود'});
+ try{const q=calcFor(product.name,b.amount);productName=product.name;label=q.quantity.toLocaleString('en-US')+' '+q.unit+' — شحن '+q.amount.toFixed(2)+' EGP';price=q.amount;}catch(e){return res.status(400).json({error:e.message})}
+}else if(b.packageId){
+ const pack=db.prepare('SELECT pa.*,pr.name product_name,pr.id product_id,pr.requires_player_id,pr.requires_server_id,pr.player_label,pr.server_label FROM packages pa JOIN products pr ON pr.id=pa.product_id WHERE pa.id=? AND pr.active=1').get(Number(b.packageId));
+ if(!pack)return res.status(404).json({error:'الباقة غير موجودة'});
+ product=pack;productName=pack.product_name;label=pack.label;price=Number(pack.price);currency=String(pack.currency||'EGP').toUpperCase();
+}else if(b.productId){
+ product=db.prepare('SELECT * FROM products WHERE id=? AND active=1').get(Number(b.productId));
+ if(!product)return res.status(404).json({error:'المنتج غير موجود'});
+ productName=product.name;label='طلب تسعير يدوي — يتم تأكيد السعر والتوفر بعد مراجعة الطلب';price=0;currency='EGP';
+}else return res.status(400).json({error:'اختر خدمة أو باقة صحيحة'});
+if(product&&product.requires_player_id&&!String(b.playerId||'').trim())return res.status(400).json({error:product.player_label+' مطلوب'});
+if(product&&product.requires_server_id&&!String(b.serverId||'').trim())return res.status(400).json({error:product.server_label+' مطلوب'});
+if(name.trim().length<2||name.length>100||wa.trim().length<6||wa.length>40)return res.status(400).json({error:'راجع الاسم ورقم واتساب'});
+if(String(b.notes||'').length>1000)return res.status(400).json({error:'الملاحظات أطول من المسموح'});
+if(price>0&&currency!=='EGP')return res.status(400).json({error:'هذه الباقة ليست مسعّرة بالجنيه المصري، ولا يمكن إرسالها للدفع حاليًا.'});
+const apiKey=String(process.env.DAFTAR_API_KEY||'').trim(),webhookSecret=String(process.env.DAFTAR_WEBHOOK_SECRET||'').trim();
+if(price>0&&(!apiKey||!webhookSecret))return res.status(503).json({error:'بوابة الدفع لم تُفعّل بعد. يلزم ضبط مفاتيح Daftar Cash الآمنة على السيرفر.'});
+const code='DT'+crypto.randomBytes(10).toString('hex').toUpperCase();
+const email=db.prepare('SELECT email FROM customers WHERE id=?').get(req.session.customer.id).email;
+const ins=db.prepare('INSERT INTO orders(order_code,product_name,package_label,price,currency,customer_name,email,whatsapp,player_id,server_id,notes,user_id,payment_status,payment_test_mode) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+ .run(code,productName,label,price,currency,name.trim(),email,wa.trim(),String(b.playerId||'').slice(0,120).trim(),String(b.serverId||'').slice(0,120).trim(),String(b.notes||'').trim(),req.session.customer.id,price>0?'creating':'not_required',apiKey.startsWith('vc_test_')?1:0);
+db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'created','طلب جديد');
+if(price<=0)return res.json({ok:true,orderCode:code,manualQuote:true});
+try{
+ const gateway=await fetch('https://daftarcash.com/api/v1/payments/create/',{
+  method:'POST',headers:{'Content-Type':'application/json','X-Merchant-Key':apiKey},
+  body:JSON.stringify({amount:Number(price.toFixed(2)),merchant_order_id:code,redirect_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/?page=payment-result&order='+encodeURIComponent(code),cancel_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/?page=payment-result&order='+encodeURIComponent(code)+'&cancelled=1',customer_phone:wa.trim(),customer_email:email,lang:'ar'}),
+  signal:AbortSignal.timeout(15000)
+ });
+ const payload=await gateway.json().catch(()=>({}));
+ if(!gateway.ok||!payload.success||!payload.data||!payload.data.checkout_url||!payload.data.payment_id)throw new Error(payload.message||('Daftar Cash HTTP '+gateway.status));
+ db.prepare('UPDATE orders SET payment_id=?,payment_status=?,payment_test_mode=? WHERE id=?').run(String(payload.data.payment_id),String(payload.data.status||'pending'),payload.data.test_mode?1:0,ins.lastInsertRowid);
+ db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'payment_invoice_created',JSON.stringify({payment_id:payload.data.payment_id,test_mode:!!payload.data.test_mode}));
+ return res.json({ok:true,orderCode:code,checkoutUrl:payload.data.checkout_url,testMode:!!payload.data.test_mode});
+}catch(e){
+ db.prepare("UPDATE orders SET payment_status='error' WHERE id=?").run(ins.lastInsertRowid);
+ db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'payment_invoice_error',String(e.message||'gateway error').slice(0,300));
+ return res.status(502).json({error:'تعذر إنشاء فاتورة الدفع من دفتر كاش. لم يتم تأكيد أي مبلغ. حاول مرة أخرى أو تواصل معنا. ('+String(e.message||'').slice(0,120)+')',orderCode:code});
+}
+});
+app.post('/api/webhooks/daftar-cash',function(req,res){
+ const secret=String(process.env.DAFTAR_WEBHOOK_SECRET||'');
+ if(!secret||!Buffer.isBuffer(req.rawBody))return res.status(503).send('webhook not configured');
+ const received=String(req.get('X-VodaCash-Signature')||'').trim().toLowerCase();
+ const expected=crypto.createHmac('sha256',secret).update(req.rawBody).digest('hex');
+ const a=Buffer.from(received,'utf8'),b=Buffer.from(expected,'utf8');
+ if(a.length!==b.length||!crypto.timingSafeEqual(a,b))return res.status(401).send('invalid signature');
+ let event;try{event=JSON.parse(req.rawBody.toString('utf8'))}catch(e){return res.status(400).send('invalid json')}
+ const stamp=Date.parse(String(event.timestamp||''));
+ if(!Number.isFinite(stamp)||Math.abs(Date.now()-stamp)>5*60*1000)return res.status(400).send('stale webhook');
+ const deliveryId=String(req.get('X-VodaCash-Delivery-Id')||'').trim();
+ const eventName=String(event.event||''),paymentId=String(event.payment_id||''),orderCode=String(event.merchant_order_id||'').trim().toUpperCase();
+ if(!deliveryId||!paymentId||!orderCode)return res.status(400).send('missing event identifiers');
+ const order=db.prepare('SELECT * FROM orders WHERE order_code=?').get(orderCode);
+ if(!order||String(order.payment_id||'')!==paymentId)return res.sendStatus(200);
+ if(event.test_mode)return res.sendStatus(200);
+ if(Number(event.amount)!==Number(order.price)||String(order.currency).toUpperCase()!=='EGP')return res.sendStatus(200);
+ try{db.prepare('INSERT INTO daftar_webhook_deliveries(delivery_id,event,payment_id) VALUES(?,?,?)').run(deliveryId,eventName,paymentId)}catch(e){if(String(e.message).includes('UNIQUE'))return res.sendStatus(200);throw e}
+ if(eventName==='payment.completed'){
+  db.prepare("UPDATE orders SET payment_status='completed',payment_transaction_id=?,status=CASE WHEN status='Pending' THEN 'Processing' ELSE status END WHERE order_code=? AND payment_id=?").run(String(event.verified_transaction_id||''),orderCode,paymentId);
+  db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(order.id,orderCode,'payment_completed',JSON.stringify({payment_id:paymentId,transaction_id:event.verified_transaction_id||''}));
+ }else if(eventName==='payment.failed'||eventName==='payment.expired'){
+  db.prepare('UPDATE orders SET payment_status=? WHERE order_code=? AND payment_id=?').run(eventName==='payment.failed'?'failed':'expired',orderCode,paymentId);
+  db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(order.id,orderCode,eventName,paymentId);
+ }else if(eventName==='payment.refunded'){
+  db.prepare("UPDATE orders SET payment_status='refunded' WHERE order_code=? AND payment_id=?").run(orderCode,paymentId);
+  db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(order.id,orderCode,eventName,paymentId);
+ }
+ return res.sendStatus(200);
+});
 app.get('/api/orders/:code',function(req,res){if(!limitPublic('track:'+req.ip,40,600000))return res.status(429).json({error:'محاولات تتبع كثيرة. حاول لاحقًا.'});const o=db.prepare('SELECT order_code,product_name,package_label,status,created_at FROM orders WHERE order_code=?').get(String(req.params.code).toUpperCase());if(!o)return res.status(404).json({error:'لم نعثر على طلب بهذا الرقم'});res.json(o)});
 const loginAttempts=new Map();
 app.post('/api/admin/login',function(req,res){const b=req.body||{},ip=req.ip||'unknown',now=Date.now(),entry=loginAttempts.get(ip)||{count:0,until:0};if(entry.until>now)return res.status(429).json({error:'محاولات كثيرة. حاول بعد قليل.'});const a=db.prepare('SELECT * FROM admins WHERE username=? AND active=1').get(String(b.username||'').trim());if(!a||!verifyPassword(String(b.password||''),a.password_hash||a.password)){entry.count++;if(entry.count>=7){entry.until=now+900000;entry.count=0}loginAttempts.set(ip,entry);return res.status(401).json({error:'اسم المستخدم أو كلمة المرور غير صحيحة'})}loginAttempts.delete(ip);req.session.regenerate(err=>{if(err)return res.status(500).json({error:'تعذر بدء الجلسة'});req.session.admin={id:a.id};req.session.save(e=>{if(e)return res.status(500).json({error:'تعذر حفظ الجلسة'});res.json({ok:true})})})});
