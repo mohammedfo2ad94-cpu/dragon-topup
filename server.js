@@ -146,7 +146,9 @@ const seedPackages=db.transaction(function(){
   const product=db.prepare('SELECT id FROM products WHERE name=?').get(entry[0]);
   if(!product)throw new Error('Missing seeded product: '+entry[0]);
   entry[1].forEach(function(item){
-   db.prepare("INSERT INTO packages(product_id,label,price,currency) SELECT ?,?,?,'EGP' WHERE NOT EXISTS(SELECT 1 FROM packages WHERE product_id=? AND label=?)").run(product.id,item[0],item[1],product.id,item[0]);
+   const existing=db.prepare('SELECT id FROM packages WHERE product_id=? AND label=? ORDER BY id LIMIT 1').get(product.id,item[0]);
+   if(existing)db.prepare("UPDATE packages SET price=?,currency='EGP' WHERE id=?").run(item[1],existing.id);
+   else db.prepare("INSERT INTO packages(product_id,label,price,currency) VALUES(?,?,?,'EGP')").run(product.id,item[0],item[1]);
   });
  });
 });
