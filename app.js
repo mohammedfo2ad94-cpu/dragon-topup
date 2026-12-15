@@ -1,9 +1,8 @@
 var $=function(s){return document.querySelector(s)},catalog=[],calculators=[],lang=localStorage.getItem('dt-lang')||'ar',view={page:'home'};
 var cats=[
-{id:'games',ar:'شحن الألعاب',en:'Game Top-Ups',icon:'🎮',desc:'شحن الألعاب والرصيد داخل اللعبة'},
-{id:'cards',ar:'البطاقات الرقمية',en:'Digital Gift Cards',icon:'🎁',desc:'بطاقات المتاجر والمنصات الرقمية'},
-{id:'platforms',ar:'التطبيقات والمنصات',en:'Apps & Platforms',icon:'📲',desc:'عملات التطبيقات والاشتراكات الرقمية'},
-{id:'audio',ar:'البث الصوتي والدردشة',en:'Audio Streaming & Chat',icon:'🎙️',desc:'منصات البث الصوتي والدردشة والتواصل الاجتماعي'}
+{id:'games',ar:'الألعاب',en:'Games',icon:'🎮',desc:'شحن الألعاب والرصيد داخل اللعبة'},
+{id:'cards',ar:'البطاقات الرقمية',en:'Digital Cards',icon:'🎁',desc:'بطاقات المتاجر والمنصات الرقمية'},
+{id:'apps',ar:'البث والدردشة',en:'Live & Chat',icon:'🎙️',desc:'عملات واشتراكات تطبيقات البث والصوت والدردشة'}
 ];
 function t(a,b){return lang==='ar'?a:b}function esc(s){return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function setLang(){document.documentElement.lang=lang;document.documentElement.dir=lang==='ar'?'rtl':'ltr';$('#lang').textContent=lang==='ar'?'English':'العربية';var labels={home:['الرئيسية','Home'],categories:['الأقسام','Categories'],track:['تتبع الطلب','Track order'],prices:['الأسعار والباقات','Prices & Packages'],admin:['الإدارة','Admin'],account:['حسابي','My account'],contact:['تواصل معنا','Contact']};document.querySelectorAll('nav [data-nav]').forEach(function(x){var k=x.dataset.nav;if(labels[k]){var target=x.querySelector('.nav-label');if(target)target.textContent=labels[k][lang==='ar'?0:1];else x.textContent=labels[k][lang==='ar'?0:1]}});document.querySelectorAll('[data-label]').forEach(function(x){var k=x.dataset.label;if(labels[k]){var target=x.querySelector('.nav-label');if(target)target.textContent=labels[k][lang==='ar'?0:1];else x.textContent=labels[k][lang==='ar'?0:1]}})}
@@ -29,7 +28,7 @@ var categoryLogos={
 games:[['PUBG Mobile','pubg'],['Free Fire','freefire'],['Call of Duty Mobile','callofduty'],['Roblox','roblox'],['Fortnite','fortnite'],['Genshin Impact','genshinimpact'],['Clash of Clans','clashofclans'],['Clash Royale','clashroyale'],['Mobile Legends','mobilelegends'],['Arena Breakout',''],['Honor of Kings',''],['League of Legends',''],['Minecraft',''],['EA SPORTS FC Mobile','']],
 cards:[['PlayStation Store','playstation'],['Xbox Gift Cards','xbox'],['Steam Wallet','steam'],['Google Play','googleplay'],['Apple Gift Card','apple'],['Nintendo eShop','nintendo']]
 };
-function isInCategory(p,id){return id==='audio'?(p.categoryKey==='live'||p.categoryKey==='voice'):p.categoryKey===id}
+function isInCategory(p,id){return p.categoryKey===id}
 function categoryArtwork(c){
 var art={
 games:'<svg viewBox="0 0 120 80" role="img" aria-hidden="true"><path d="M34 22h52c10 0 17 7 20 17l8 23c3 10-8 17-16 10L82 58H38L22 72C14 79 3 72 6 62l8-23c3-10 10-17 20-17Z" fill="none" stroke="#D9B56D" stroke-width="4" stroke-linejoin="round"/><path d="M36 36v18M27 45h18" stroke="#D9B56D" stroke-width="5" stroke-linecap="round"/><circle cx="83" cy="39" r="4" fill="#C94A3D"/><circle cx="94" cy="50" r="4" fill="#D9B56D"/><path d="M56 15h8" stroke="#C94A3D" stroke-width="3" stroke-linecap="round"/></svg>',
@@ -48,7 +47,7 @@ if(view.page==='category'){var c=cats.find(function(x){return x.id===view.id});a
 if(view.page==='product'){
 var p=catalog.find(function(x){return x.id===Number(view.id)});
 if(!p){app.innerHTML='<section class="section"><p>'+t('الخدمة غير موجودة.','Service not found.')+'</p><button class="back" data-go="categories">'+t('العودة للأقسام','Back to categories')+'</button></section>';return}
-var backCategory=(p.categoryKey==='live'||p.categoryKey==='voice')?'audio':p.categoryKey;
+var backCategory=p.categoryKey;
 var back='<button class="back" data-go="category" data-id="'+backCategory+'">← '+t('رجوع للقسم','Back to category')+'</button>';
 var categoryTitle=cats.find(function(x){return x.id===backCategory});
 var head='<div class="product-detail-hero">'+appIcon(p)+'<div><div class="eyebrow">'+esc(categoryTitle?t(categoryTitle.ar,categoryTitle.en):p.category)+'</div><h2>'+esc(p.name)+'</h2><p class="muted">'+esc(p.description||t('اختر طريقة الشراء المناسبة لهذه الخدمة.','Choose the purchase method for this service.'))+'</p></div></div>';
