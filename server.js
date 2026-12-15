@@ -236,7 +236,7 @@ if(price<=0)return res.json({ok:true,orderCode:code,manualQuote:true});
 try{
  const gateway=await fetch('https://daftarcash.com/api/v1/payments/create/',{
   method:'POST',headers:{'Content-Type':'application/json','X-Merchant-Key':apiKey},
-  body:JSON.stringify({amount:Number(price.toFixed(2)),merchant_order_id:code,redirect_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/?page=payment-result&order='+encodeURIComponent(code),cancel_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/?page=payment-result&order='+encodeURIComponent(code)+'&cancelled=1',customer_phone:wa.trim(),customer_email:email,lang:'ar'}),
+  body:JSON.stringify({amount:Number(price.toFixed(2)),merchant_order_id:code,redirect_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/account.html?payment=return&order='+encodeURIComponent(code),cancel_url:(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'')+'/?page=categories',customer_phone:wa.trim(),customer_email:email,lang:'ar'}),
   signal:AbortSignal.timeout(15000)
  });
  const payload=await gateway.json().catch(()=>({}));
