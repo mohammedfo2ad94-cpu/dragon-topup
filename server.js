@@ -193,9 +193,9 @@ app.post('/api/auth/login',function(req,res){const b=req.body||{},email=String(b
 
 app.post('/api/auth/forgot-password',async function(req,res){
  const email=String((req.body||{}).email||'').trim().toLowerCase();
- if(!/^\\S+@\\S+\\.\\S+$/.test(email)||email.length>160)return res.status(400).json({error:'اكتب بريدًا إلكترونيًا صحيحًا'});
+ if(!/^\S+@\S+\.\S+$/.test(email)||email.length>160)return res.status(400).json({error:'اكتب بريدًا إلكترونيًا صحيحًا'});
  if(!limitPublic('auth-forgot:'+req.ip,5,3600000))return res.status(429).json({error:'طلبات كثيرة. حاول بعد ساعة.'});
- const apiKey=process.env.RESEND_API_KEY,from=process.env.MAIL_FROM,base=(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\\/$/,'');
+ const apiKey=process.env.RESEND_API_KEY,from=process.env.MAIL_FROM,base=(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'');
  if(!apiKey||!from)return res.status(503).json({error:'خدمة إرسال البريد لم تُفعّل بعد.'});
  const customer=db.prepare('SELECT id,email FROM customers WHERE email=?').get(email);
  if(!customer)return res.json({ok:true,message:'إذا كان البريد مسجلًا، ستصلك رسالة استعادة خلال دقائق.'});
