@@ -3,6 +3,7 @@ const app=express();app.set('trust proxy',1);const PORT=process.env.PORT||8080,D
 const db=new Database(DB_FILE);db.pragma('journal_mode = WAL');db.pragma('foreign_keys = ON');
 db.exec("CREATE TABLE IF NOT EXISTS app_settings(key TEXT PRIMARY KEY,value TEXT NOT NULL);CREATE TABLE IF NOT EXISTS sessions(sid TEXT PRIMARY KEY,sess TEXT NOT NULL,expired INTEGER NOT NULL);CREATE TABLE IF NOT EXISTS calculator_configs(product_id INTEGER PRIMARY KEY,enabled INTEGER NOT NULL DEFAULT 0,min_amount REAL NOT NULL DEFAULT 50,rate REAL NOT NULL DEFAULT 0,unit TEXT NOT NULL DEFAULT 'Coins',FOREIGN KEY(product_id) REFERENCES products(id));CREATE TABLE IF NOT EXISTS admins(id INTEGER PRIMARY KEY,username TEXT UNIQUE NOT NULL,password TEXT NOT NULL);CREATE TABLE IF NOT EXISTS products(id INTEGER PRIMARY KEY AUTOINCREMENT,category TEXT NOT NULL,name TEXT NOT NULL,description TEXT DEFAULT '',active INTEGER DEFAULT 1);CREATE TABLE IF NOT EXISTS packages(id INTEGER PRIMARY KEY AUTOINCREMENT,product_id INTEGER NOT NULL,label TEXT NOT NULL,price REAL NOT NULL,currency TEXT NOT NULL DEFAULT 'USD',FOREIGN KEY(product_id) REFERENCES products(id));CREATE TABLE IF NOT EXISTS orders(id INTEGER PRIMARY KEY AUTOINCREMENT,order_code TEXT UNIQUE NOT NULL,product_name TEXT NOT NULL,package_label TEXT NOT NULL,price REAL NOT NULL,currency TEXT NOT NULL,customer_name TEXT NOT NULL,email TEXT DEFAULT '',whatsapp TEXT NOT NULL,player_id TEXT DEFAULT '',server_id TEXT DEFAULT '',notes TEXT DEFAULT '',status TEXT DEFAULT 'Pending',created_at TEXT DEFAULT CURRENT_TIMESTAMP)");
 db.exec("CREATE TABLE IF NOT EXISTS customers(id INTEGER PRIMARY KEY AUTOINCREMENT,email TEXT NOT NULL UNIQUE,password_hash TEXT NOT NULL,display_name TEXT DEFAULT '',created_at TEXT DEFAULT CURRENT_TIMESTAMP,last_login TEXT)");
+db.exec("CREATE TABLE IF NOT EXISTS password_reset_tokens(id INTEGER PRIMARY KEY AUTOINCREMENT,customer_id INTEGER NOT NULL,token_hash TEXT NOT NULL UNIQUE,expires_at TEXT NOT NULL,used_at TEXT,created_at TEXT DEFAULT CURRENT_TIMESTAMP,FOREIGN KEY(customer_id) REFERENCES customers(id))");
 if(!hasColumn('orders','user_id'))db.exec("ALTER TABLE orders ADD COLUMN user_id INTEGER REFERENCES customers(id)");
 db.exec("CREATE INDEX IF NOT EXISTS idx_orders_user_id ON orders(user_id)");
 function hasColumn(table,column){return db.prepare("PRAGMA table_info("+table+")").all().some(x=>x.name===column)}
@@ -189,6 +190,41 @@ app.get('/account.html',sendRootFile('account.html'));app.get('/account.js',send
 app.get('/api/auth/me',function(req,res){if(!req.session.customer)return res.json({authenticated:false});const u=db.prepare('SELECT id,email,display_name,created_at FROM customers WHERE id=?').get(req.session.customer.id);if(!u){delete req.session.customer;return res.json({authenticated:false})}res.json({authenticated:true,user:u})});
 app.post('/api/auth/register',function(req,res){const b=req.body||{},email=String(b.email||'').trim().toLowerCase(),password=String(b.password||''),displayName=String(b.displayName||'').trim().slice(0,80);if(!/^\S+@\S+\.\S+$/.test(email)||email.length>160)return res.status(400).json({error:'اكتب بريدًا إلكترونيًا صحيحًا'});if(password.length<10)return res.status(400).json({error:'كلمة المرور يجب ألا تقل عن 10 أحرف'});if(!limitPublic('auth-register:'+req.ip,8,3600000))return res.status(429).json({error:'محاولات كثيرة. حاول لاحقًا.'});try{const result=db.prepare('INSERT INTO customers(email,password_hash,display_name) VALUES(?,?,?)').run(email,hashPassword(password),displayName);req.session.regenerate(err=>{if(err)return res.status(500).json({error:'تعذر بدء الجلسة'});req.session.customer={id:result.lastInsertRowid};req.session.cookie.maxAge=b.remember?30*24*60*60*1000:8*60*60*1000;req.session.save(e=>e?res.status(500).json({error:'تعذر حفظ الجلسة'}):res.json({ok:true}))})}catch(e){if(String(e.message).includes('UNIQUE'))return res.status(409).json({error:'هذا البريد مسجل بالفعل. سجل الدخول بدلًا من ذلك.'});res.status(500).json({error:'تعذر إنشاء الحساب'})}});
 app.post('/api/auth/login',function(req,res){const b=req.body||{},email=String(b.email||'').trim().toLowerCase(),password=String(b.password||'');if(!limitPublic('auth-login:'+req.ip,15,900000))return res.status(429).json({error:'محاولات تسجيل كثيرة. حاول بعد قليل.'});const u=db.prepare('SELECT id,email,password_hash FROM customers WHERE email=?').get(email);if(!u||!verifyPassword(password,u.password_hash))return res.status(401).json({error:'البريد الإلكتروني أو كلمة المرور غير صحيحة'});db.prepare('UPDATE customers SET last_login=CURRENT_TIMESTAMP WHERE id=?').run(u.id);req.session.regenerate(err=>{if(err)return res.status(500).json({error:'تعذر بدء الجلسة'});req.session.customer={id:u.id};req.session.cookie.maxAge=b.remember?30*24*60*60*1000:8*60*60*1000;req.session.save(e=>e?res.status(500).json({error:'تعذر حفظ الجلسة'}):res.json({ok:true}))})});
+
+app.post('/api/auth/forgot-password',async function(req,res){
+ const email=String((req.body||{}).email||'').trim().toLowerCase();
+ if(!/^\\S+@\\S+\\.\\S+$/.test(email)||email.length>160)return res.status(400).json({error:'اكتب بريدًا إلكترونيًا صحيحًا'});
+ if(!limitPublic('auth-forgot:'+req.ip,5,3600000))return res.status(429).json({error:'طلبات كثيرة. حاول بعد ساعة.'});
+ const apiKey=process.env.RESEND_API_KEY,from=process.env.MAIL_FROM,base=(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\\/$/,'');
+ if(!apiKey||!from)return res.status(503).json({error:'خدمة إرسال البريد لم تُفعّل بعد.'});
+ const customer=db.prepare('SELECT id,email FROM customers WHERE email=?').get(email);
+ if(!customer)return res.json({ok:true,message:'إذا كان البريد مسجلًا، ستصلك رسالة استعادة خلال دقائق.'});
+ const rawToken=randomToken(32),tokenHash=crypto.createHash('sha256').update(rawToken).digest('hex');
+ db.prepare('UPDATE password_reset_tokens SET used_at=CURRENT_TIMESTAMP WHERE customer_id=? AND used_at IS NULL').run(customer.id);
+ db.prepare('INSERT INTO password_reset_tokens(customer_id,token_hash,expires_at) VALUES(?,?,?)').run(customer.id,tokenHash,new Date(Date.now()+30*60*1000).toISOString());
+ const link=base+'/account.html?mode=reset&token='+encodeURIComponent(rawToken);
+ try{
+  const mail=await fetch('https://api.resend.com/emails',{method:'POST',headers:{Authorization:'Bearer '+apiKey,'Content-Type':'application/json'},body:JSON.stringify({from,to:[customer.email],subject:'استعادة كلمة مرور DRAGON TOPUP',html:'<div dir="rtl" style="font-family:Arial,sans-serif;color:#222;line-height:1.8"><h2>استعادة كلمة المرور</h2><p>اضغط على الرابط التالي لتعيين كلمة مرور جديدة لحسابك في DRAGON TOPUP. الرابط صالح لمدة 30 دقيقة ويستخدم مرة واحدة.</p><p><a href="'+link+'" style="display:inline-block;background:#c9a45c;color:#111;padding:12px 22px;border-radius:8px;text-decoration:none">تعيين كلمة مرور جديدة</a></p><p>إذا لم تطلب الاستعادة، تجاهل هذه الرسالة.</p></div>'})});
+  if(!mail.ok){const detail=await mail.text();console.error('Password reset email failed:',mail.status,detail.slice(0,300));db.prepare('UPDATE password_reset_tokens SET used_at=CURRENT_TIMESTAMP WHERE token_hash=?').run(tokenHash);return res.status(502).json({error:'تعذر إرسال رسالة الاستعادة. حاول لاحقًا.'})}
+  res.json({ok:true,message:'إذا كان البريد مسجلًا، ستصلك رسالة استعادة خلال دقائق.'});
+ }catch(e){db.prepare('UPDATE password_reset_tokens SET used_at=CURRENT_TIMESTAMP WHERE token_hash=?').run(tokenHash);console.error('Password reset email error:',e.message);res.status(502).json({error:'تعذر إرسال رسالة الاستعادة. حاول لاحقًا.'})}
+});
+app.post('/api/auth/reset-password',function(req,res){
+ const b=req.body||{},token=String(b.token||''),password=String(b.password||'');
+ if(token.length<32||token.length>200)return res.status(400).json({error:'رابط الاستعادة غير صالح أو منتهي.'});
+ if(password.length<10)return res.status(400).json({error:'كلمة المرور يجب ألا تقل عن 10 أحرف'});
+ if(!limitPublic('auth-reset:'+req.ip,10,3600000))return res.status(429).json({error:'محاولات كثيرة. حاول لاحقًا.'});
+ const tokenHash=crypto.createHash('sha256').update(token).digest('hex');
+ const record=db.prepare('SELECT id,customer_id FROM password_reset_tokens WHERE token_hash=? AND used_at IS NULL AND expires_at>?').get(tokenHash,new Date().toISOString());
+ if(!record)return res.status(400).json({error:'رابط الاستعادة غير صالح أو منتهي. اطلب رابطًا جديدًا.'});
+ const update=db.transaction(function(){
+  db.prepare('UPDATE customers SET password_hash=? WHERE id=?').run(hashPassword(password),record.customer_id);
+  db.prepare('UPDATE password_reset_tokens SET used_at=CURRENT_TIMESTAMP WHERE customer_id=? AND used_at IS NULL').run(record.customer_id);
+ });
+ update();
+ res.json({ok:true,message:'تم تغيير كلمة المرور بنجاح. يمكنك تسجيل الدخول الآن.'});
+});
+
 app.post('/api/auth/logout',function(req,res){delete req.session.customer;req.session.save(()=>res.json({ok:true}))});
 app.get('/api/customer/orders',function(req,res){if(!req.session.customer)return res.status(401).json({error:'سجل الدخول أولًا'});const rows=db.prepare('SELECT order_code,product_name,package_label,price,currency,status,created_at FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 200').all(req.session.customer.id);res.json({orders:rows})});
 app.get('/api/auth/providers',function(req,res){res.json({google:!!(process.env.GOOGLE_CLIENT_ID&&process.env.GOOGLE_CLIENT_SECRET),facebook:!!(process.env.FACEBOOK_APP_ID&&process.env.FACEBOOK_APP_SECRET)})});
