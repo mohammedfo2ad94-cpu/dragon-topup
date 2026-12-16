@@ -1,4 +1,4 @@
-var $=function(s){return document.querySelector(s)},catalog=[],calculators=[],lang=localStorage.getItem('dt-lang')||'ar',view={page:'home'};
+var $=function(s){return document.querySelector(s)},catalog=[],calculators=[],lang=localStorage.getItem('dt-lang')||'ar',view={page:'home'};\nvar dtCurrency=(localStorage.getItem('dt-currency')||'EGP').toUpperCase(),dtFxRates={EGP:1},dtFxUpdatedAt='',dtFxStale=true;
 var cats=[
 {id:'games',ar:'الألعاب',en:'Games',icon:'🎮',desc:'شحن الألعاب والرصيد داخل اللعبة'},
 {id:'cards',ar:'البطاقات الرقمية',en:'Digital Cards',icon:'🎁',desc:'بطاقات المتاجر والمنصات الرقمية'},
