@@ -583,3 +583,6 @@ body.account-page{min-height:100vh;background:radial-gradient(ellipse at 50% 0,r
 .back-store{display:inline-block;margin:18px auto 0;color:#817b71;text-decoration:none;font-size:11px}
 .account-orders{margin:22px auto;text-align:right}
 @media(max-width:420px){.account-wrap{padding:23px 18px}.account-brand{font-size:27px}.account-brand img{width:66px;height:66px}}
+
+/* Single multi-product cart */
+.cart-page{max-width:900px;margin:auto}.cart-list{display:grid;gap:14px;margin:22px 0}.cart-item{padding:18px;border:1px solid rgba(217,181,109,.24);border-radius:15px;background:linear-gradient(145deg,#17181b,#0d0e10)}.cart-item-head{display:flex;align-items:center;justify-content:space-between;gap:12px}.cart-item-head strong{font-size:17px;color:#e7d4a5}.cart-item p{color:#bdb4a5;line-height:1.7}.cart-item .form-grid{margin-top:14px}.cart-item label,.cart-page label{display:block;color:#d9d0c1;font-size:13px}.cart-item input,.cart-page input,.cart-page textarea{display:block;width:100%;margin-top:7px;padding:12px;border:1px solid rgba(217,181,109,.25);border-radius:9px;background:#090a0c;color:#fff}.cart-total{display:flex;justify-content:space-between;align-items:center;padding:18px;margin:18px 0;border:1px solid #806638}.cart-total b{font-size:22px;color:#e4c98d}.cart-page .order-id-form{display:grid;gap:12px}.cart-page .order-id-form label{margin:0}
