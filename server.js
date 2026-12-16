@@ -205,6 +205,47 @@ app.post('/api/orders',async function(req,res){
 if(!req.session.customer)return res.status(401).json({error:'سجل الدخول لإتمام الطلب'});
 if(!limitPublic('order:'+req.ip,5,600000))return res.status(429).json({error:'تم تجاوز عدد الطلبات المسموح. حاول بعد قليل.'});
 const b=req.body||{},name=String(b.customerName||''),wa=String(b.whatsapp||'');
+if(Array.isArray(b.cart)){
+ const lines=[];let total=0;
+ if(!b.cart.length||b.cart.length>30)return res.status(400).json({error:'السلة فارغة أو تحتوي عناصر أكثر من المسموح'});
+ if(name.trim().length<2||name.length>100||wa.trim().length<6||wa.length>40)return res.status(400).json({error:'راجع الاسم ورقم واتساب'});
+ if(String(b.notes||'').length>1000)return res.status(400).json({error:'الملاحظات أطول من المسموح'});
+ for(const item of b.cart){
+  let product=null,productName='',label='',price=0,playerId=String(item.playerId||'').trim(),serverId=String(item.serverId||'').trim(),currency='EGP';
+  if(item.type==='calc'){
+   product=db.prepare('SELECT * FROM products WHERE id=? AND active=1').get(Number(item.productId));
+   if(!product)return res.status(404).json({error:'أحد التطبيقات في السلة غير موجود'});
+   let q;try{q=calcFor(product.name,item.amount)}catch(e){return res.status(400).json({error:e.message})}
+   productName=product.name;label=q.quantity.toLocaleString('en-US')+' '+q.unit+' — شحن '+q.amount.toFixed(2)+' EGP';price=q.amount;
+  }else{
+   const pack=db.prepare('SELECT pa.*,pr.name product_name,pr.id product_id,pr.requires_player_id,pr.requires_server_id,pr.player_label,pr.server_label FROM packages pa JOIN products pr ON pr.id=pa.product_id WHERE pa.id=? AND pr.active=1').get(Number(item.packageId));
+   if(!pack)return res.status(404).json({error:'إحدى الباقات في السلة لم تعد متاحة'});
+   product=pack;productName=pack.product_name;label=pack.label;price=Number(pack.price);currency=String(pack.currency||'EGP').toUpperCase();
+  }
+  if(product.requires_player_id&&!playerId)return res.status(400).json({error:(product.player_label||'Player ID')+' مطلوب للمنتج '+productName});
+  if(product.requires_server_id&&!serverId)return res.status(400).json({error:(product.server_label||'Server')+' مطلوب للمنتج '+productName});
+  if(!Number.isFinite(price)||price<=0)return res.status(400).json({error:'لا يمكن إضافة منتج بدون سعر مؤكد إلى سلة الدفع: '+productName});
+  if(currency!=='EGP')return res.status(400).json({error:'السلة حاليًا تقبل الجنيه المصري فقط؛ لا يمكن خلط العملات في فاتورة واحدة.'});
+  total+=price;lines.push({productName,packageLabel:label,price,currency,playerId:playerId.slice(0,120),serverId:serverId.slice(0,120)});
+ }
+ if(!Number.isFinite(total)||total<=0||total>1000000)return res.status(400).json({error:'إجمالي السلة غير صالح'});
+ const apiKey=String(process.env.DAFTAR_API_KEY||'').trim(),webhookSecret=String(process.env.DAFTAR_WEBHOOK_SECRET||'').trim();
+ if(!apiKey||!webhookSecret)return res.status(503).json({error:'بوابة الدفع غير مهيأة على السيرفر'});
+ const code='DT'+crypto.randomBytes(10).toString('hex').toUpperCase(),email=db.prepare('SELECT email FROM customers WHERE id=?').get(req.session.customer.id).email;
+ const summary=lines.map(x=>x.productName+' — '+x.packageLabel).join(' | ');
+ const notes=JSON.stringify({cartItems:lines,customerNotes:String(b.notes||'').trim()});
+ const ins=db.prepare('INSERT INTO orders(order_code,product_name,package_label,price,currency,customer_name,email,whatsapp,player_id,server_id,notes,user_id,payment_status,payment_test_mode) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)').run(code,'سلة متعددة المنتجات',summary.slice(0,1000),Number(total.toFixed(2)), 'EGP',name.trim(),email,wa.trim(),'','',notes,req.session.customer.id,'creating',apiKey.startsWith('vc_test_')?1:0);
+ db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'created',JSON.stringify({items:lines.length,total}));
+ try{
+  const base=(process.env.PUBLIC_URL||('https://'+req.get('host'))).replace(/\/$/,'');
+  const gateway=await fetch('https://daftarcash.com/api/v1/payments/create/',{method:'POST',headers:{'Content-Type':'application/json','X-Merchant-Key':apiKey},body:JSON.stringify({amount:Number(total.toFixed(2)),merchant_order_id:code,redirect_url:base+'/account.html?payment=return&order='+encodeURIComponent(code),cancel_url:base+'/?page=categories',customer_phone:wa.trim(),customer_email:email,lang:'ar'}),signal:AbortSignal.timeout(15000)});
+  const payload=await gateway.json().catch(()=>({}));if(!gateway.ok||!payload.success||!payload.data||!payload.data.checkout_url||!payload.data.payment_id)throw new Error(payload.message||('Daftar Cash HTTP '+gateway.status));
+  db.prepare('UPDATE orders SET payment_id=?,payment_status=?,payment_test_mode=? WHERE id=?').run(String(payload.data.payment_id),String(payload.data.status||'pending'),payload.data.test_mode?1:0,ins.lastInsertRowid);
+  db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'payment_invoice_created',JSON.stringify({payment_id:payload.data.payment_id,test_mode:!!payload.data.test_mode,items:lines.length}));
+  return res.json({ok:true,orderCode:code,checkoutUrl:payload.data.checkout_url,testMode:!!payload.data.test_mode});
+ }catch(e){db.prepare("UPDATE orders SET payment_status='error' WHERE id=?").run(ins.lastInsertRowid);db.prepare('INSERT INTO order_events(order_id,order_code,event,details) VALUES(?,?,?,?)').run(ins.lastInsertRowid,code,'payment_invoice_error',String(e.message||'gateway error').slice(0,300));return res.status(502).json({error:'تعذر إنشاء فاتورة السلة من دفتر كاش. لم يتم تأكيد أي مبلغ. ('+String(e.message||'').slice(0,120)+')',orderCode:code});}
+}
+
 if(!name.trim()||!wa.trim())return res.status(400).json({error:'أكمل الاسم ورقم واتساب'});
 let productName='',label='',price=0,currency='EGP',product=null;
 if(b.productId&&b.amount){
